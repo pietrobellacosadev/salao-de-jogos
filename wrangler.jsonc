@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "salao-de-jogos",
+  "compatibility_date": "2026-12-01",
+  "main": "./worker/index.ts",
+  "assets": { "run_worker_first": ["/api/*"] },
+  // Guarda os erros, sem registrar cada visita.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
