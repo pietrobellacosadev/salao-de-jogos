@@ -25,11 +25,13 @@ export const JOGOS = {
 export type Jogo = keyof typeof JOGOS;
 
 let ultimoToque = 0;
-/** Dois toques seguidos acertariam também o que aparece no mesmo lugar: contariam duas cartas ou duas dicas, e "Parar" viraria "Encerrar". */
+/** Dois toques seguidos acertariam também o botão que aparece no mesmo lugar: contariam duas cartas ou duas dicas, e "Parar" viraria "Encerrar". */
 const umToque = (e: MouseEvent) => {
-  if (!(e.target as Element).closest(".acao, header button, [aria-current]")) return; // [aria-current]: as dicas do Perfil
-  if (e.timeStamp - ultimoToque < 400) e.stopPropagation();
-  if (e.type === "click") ultimoToque = e.timeStamp;
+  const botao = (e.target as Element).closest("button");
+  const seguido = e.timeStamp - ultimoToque < 400;
+  if (botao && seguido) e.stopPropagation();
+  // Só estes armam a espera: no + e no − do placar, toques seguidos são para somar mais de um. [aria-current] são as dicas do Perfil.
+  if (seguido || botao?.matches(".acao, header button, [aria-current]")) ultimoToque = e.timeStamp;
 };
 /** Quem ia tocar em "Acertou" bem na hora do alarme acertaria o botão que entra no lugar, e começaria a vez da outra equipe. */
 export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
@@ -37,7 +39,7 @@ export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
 /** A moldura de um jogo: o fundo dele, a volta para o salão, o nome (ou o `topo` da vez) e, no pé, os botões. Na tela larga cada filho vira uma coluna. `fixa` prende tudo na altura da tela. */
 export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: ReactNode; pe?: ReactNode; fixa?: boolean; children: ReactNode }) {
   return (
-    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} onPointerDownCapture={umToque} className={`flex flex-col overflow-x-clip px-[max(1rem,50%-21rem)] largo:px-[max(1rem,50%-32rem,env(safe-area-inset-left),env(safe-area-inset-right))] ${fixa ? "h-dvh min-h-[480px] largo:min-h-[300px]" : "min-h-dvh"}`}>
+    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} className={`flex flex-col overflow-x-clip px-[max(1rem,50%-21rem)] largo:px-[max(1rem,50%-32rem,env(safe-area-inset-left),env(safe-area-inset-right))] ${fixa ? "h-dvh min-h-[480px] largo:min-h-[300px]" : "min-h-dvh"}`}>
       <meta name="theme-color" content={JOGOS[jogo].chao === "azul" ? "#0085ce" : "#ff4d20"} />{/* a barra do alto do celular, da cor do jogo */}
       <img data-glisse-backdrop="" src={`/fundos/${jogo}.svg`} alt="" className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover" style={{ viewTransitionName: jogo }} />
       <header className="flex items-center justify-between gap-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
