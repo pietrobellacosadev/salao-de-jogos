@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { leitor, teto } from "../src/inclinacao.ts";
 import palavras from "../worker/cartas/palavras.json" with { type: "json" };
@@ -34,6 +35,12 @@ test("o Perfil dá uma carta de cada categoria por vez", async () => {
 test("pedido errado não derruba a API", () => {
   for (const [caminho, status] of [["nada?semente=1", 404], ["constructor?semente=1", 404], ["perfil", 400], ["perfil?semente=", 400], ["perfil?semente=abc", 400], ["perfil?semente=1.5", 400]] as const)
     assert.equal(pede(caminho).status, status, caminho);
+});
+
+test("o celular guarda todos os baralhos para jogar sem internet", () => {
+  const guardados = JSON.parse(/const BARALHOS = (\[.+?\]);/.exec(readFileSync("src/sw.js", "utf8"))![1]);
+  // Um nome errado aqui faria a instalação inteira falhar, em silêncio.
+  assert.deepEqual(new Set(guardados), new Set(["nao-pode", "perfil", "impostor", ...["mix", ...Object.keys(temas)].map((tema) => `quem-sou-eu/${tema}`)]));
 });
 
 test("inclinar o celular conta uma vez por gesto", () => {

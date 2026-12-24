@@ -38,6 +38,7 @@ export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
 export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: ReactNode; pe?: ReactNode; fixa?: boolean; children: ReactNode }) {
   return (
     <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} onPointerDownCapture={umToque} className={`flex flex-col overflow-x-clip px-[max(1rem,50%-21rem)] largo:px-[max(1rem,50%-32rem,env(safe-area-inset-left),env(safe-area-inset-right))] ${fixa ? "h-dvh min-h-[480px] largo:min-h-[300px]" : "min-h-dvh"}`}>
+      <meta name="theme-color" content={JOGOS[jogo].chao === "azul" ? "#0085ce" : "#ff4d20"} />{/* a barra do alto do celular, da cor do jogo */}
       <img data-glisse-backdrop="" src={`/fundos/${jogo}.svg`} alt="" className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover" style={{ viewTransitionName: jogo }} />
       <header className="flex items-center justify-between gap-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
         <Button icon={<Icone nome="casa" />} aria-label="Voltar ao salão" onClick={() => (location.hash = "/")} />

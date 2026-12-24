@@ -30,4 +30,6 @@ function App() {
   return <Pagina />;
 }
 
+if (import.meta.env.PROD) navigator.serviceWorker?.register("/sw.js").catch(() => {}); // sem ele, o salão só não abre sem internet
+
 createRoot(document.getElementById("app")!).render(<StrictMode><App /></StrictMode>);

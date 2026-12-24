@@ -3,6 +3,7 @@ import { type Jogo, JOGOS, Palavra } from "./pecas.tsx";
 /** Cada jogo é um cartaz: em pé quando o espaço é alto, deitado no celular. O desenho sangra na borda de baixo. */
 export const Inicio = () => (
   <main className="flex h-dvh min-h-[480px] flex-col gap-3 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] landscape:min-h-[300px]">
+    <meta name="theme-color" content="#ffffff" />
     <h1><Palavra className="h-[min(14dvh,19vw)] text-azul">Salão de Jogos</Palavra></h1>
     <nav aria-label="Jogos" className="grid min-h-0 flex-1 auto-rows-fr gap-3 portrait:sm:grid-cols-2 landscape:grid-cols-2 landscape:sm:grid-cols-4">
       {(Object.keys(JOGOS) as Jogo[]).map((id) => (
