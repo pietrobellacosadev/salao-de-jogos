@@ -19,8 +19,8 @@ addEventListener("activate", (e) => {
 // A página pede o código com o cabeçalho Origin, e a cópia foi guardada sem ele: sem o ignoreVary, o cache recusaria a própria cópia.
 const guardado = (pedido, ignoreSearch) => caches.match(pedido, { ignoreSearch, ignoreVary: true });
 
-const busca = async (pedido, modo) => {
-  const r = await fetch(pedido, { ...modo, signal: AbortSignal.timeout(5000) });
+const busca = async (pedido, modo, espera = 5000) => {
+  const r = await fetch(pedido, { ...modo, signal: AbortSignal.timeout(espera) });
   if (!r.ok) throw r.status;
   return new Response(await r.blob(), r);
 };
@@ -30,8 +30,9 @@ const cartas = async (pedido) => {
   const meu = await guardado(pedido, false);
   if (meu) return meu;
   // Na primeira visita, o baralho chegou antes deste arquivo e só o navegador tem a cópia. Lida antes de ir à rede, porque um pedido que estoura o tempo a apaga.
+  // Com ela na mão, a rede tem só 1 segundo para trazer uma mais nova, com alguma carta corrigida.
   const daVisita = await busca(pedido, { cache: "only-if-cached", mode: "same-origin" }).catch(() => {});
-  const resposta = await busca(pedido, { cache: "reload" }).catch(() => daVisita ?? guardado(pedido, true));
+  const resposta = await busca(pedido, { cache: "reload" }, daVisita ? 1000 : 5000).catch(() => daVisita ?? guardado(pedido, true));
   if (!resposta) return Response.error();
   (await caches.open(VERSAO)).put(pedido, resposta.clone());
   return resposta;

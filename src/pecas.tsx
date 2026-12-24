@@ -29,7 +29,7 @@ let foiNoX = false;
 /** Dois toques seguidos acertariam também o botão que aparece no mesmo lugar: contariam duas cartas ou duas dicas, e "Parar" viraria "Encerrar". */
 addEventListener("click", (e) => {
   const alvo = (e.target as Element).closest("a, button, label");
-  // No × das listas, toques seguidos tiram um nome cada. Só o "Adicionar", que sobe para o lugar da última linha, espera.
+  // No × dos nomes, toques seguidos tiram um cada. Só o "Adicionar", que sobe para o lugar da última linha, espera.
   const noX = !!alvo?.matches("[data-seguidos]");
   const seguido = e.timeStamp - ultimoToque < 400 && !(noX && foiNoX);
   if (alvo && seguido) (e.stopPropagation(), e.preventDefault());

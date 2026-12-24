@@ -203,7 +203,7 @@ function MinhasPalavras({ minhas, aoMudar, fonte, aoMudarFonte }: { minhas: Minh
             {minhas.map((m) => (
               <li key={m.palavra} className="flex items-center gap-3">
                 <span className="min-w-0 flex-1 leading-snug"><strong>{m.palavra}</strong> <span className="text-cinza">{m.dicas.join(", ") || "sem dica"}</span></span>
-                <button type="button" data-seguidos="" aria-label={`Apagar ${m.palavra}`} onClick={() => aoMudar(minhas.filter((x) => x !== m))} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza [&>svg]:size-5"><Icone nome="tirar" /></button>
+                <button type="button" aria-label={`Apagar ${m.palavra}`} onClick={() => aoMudar(minhas.filter((x) => x !== m))} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza [&>svg]:size-5"><Icone nome="tirar" /></button>
               </li>
             ))}
           </ul>
