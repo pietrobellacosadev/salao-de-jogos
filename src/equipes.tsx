@@ -1,5 +1,6 @@
 import { Button, Input } from "glisse";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { usePersistido } from "./ganchos.ts";
 import { Acao, Icone, type Jogo, Palavra, Papel, Passos, Tela } from "./pecas.tsx";
 
@@ -26,8 +27,8 @@ export function Nomes({ titulo, padrao, minimo, lista, aoMudar }: { titulo: stri
     leva(arrastado, embaixo < 0 ? lista.length - 1 : embaixo);
   };
   const adiciona = () => {
-    aoMudar([...lista, novoNome()]);
-    requestAnimationFrame(() => campos.current?.querySelector<HTMLInputElement>("li:last-child input")?.focus());
+    flushSync(() => aoMudar([...lista, novoNome()])); // o iPhone só abre o teclado se o foco vier ainda dentro do toque
+    campos.current?.querySelector<HTMLInputElement>("li:last-child input")?.focus();
   };
   const enter = (e: KeyboardEvent, i: number) => {
     if (e.key !== "Enter") return;
@@ -100,8 +101,8 @@ export const Placar = ({ mesa, ordenado }: { mesa: Mesa; ordenado?: boolean }) =
       <li key={e.id} className="flex items-center gap-3">
         <span className="size-4 shrink-0 rounded-full" style={{ background: e.cor }} />
         <span className="min-w-0 flex-1 truncate">{e.nome}</span>
-        <strong className="font-cartaz text-2xl font-black tabular-nums">{e.pontos}</strong>
-        <Passos aria-label={`Corrigir os pontos de ${e.nome}`} size="md" min={0} value={e.pontos} onValueChange={(v) => mesa.soma(e.id, v - e.pontos)} />
+        <strong className="font-cartaz text-3xl font-black tabular-nums">{e.pontos}</strong>
+        <Passos titulo={`Corrigir os pontos de ${e.nome}`} min={0} valor={e.pontos} aoMudar={(v) => mesa.soma(e.id, v - e.pontos)} />
       </li>
     ))}
   </ul>
@@ -112,14 +113,18 @@ export const Intervalo = ({ mesa, rotulo, destaque, aviso, resumo, botao, aoCome
   mesa: Mesa; rotulo: string; destaque: string; aviso: ReactNode; resumo?: ReactNode; botao: string; aoComecar: () => void; children?: ReactNode;
 }) => (
   <Tela jogo={mesa.jogo} topo={<Button onClick={() => mesa.acaba(true)}>Encerrar</Button>} pe={<Acao onClick={aoComecar}>{botao}</Acao>}>
-    {resumo && <Papel>{resumo}</Papel>}
-    <Papel className="text-center">
-      <p>{rotulo}</p>
-      <Palavra className="mt-1 h-24">{destaque}</Palavra>
-      <p className="mt-2 text-cinza">{aviso}</p>
+    <Papel className="flex flex-1 flex-col justify-center text-center largo:h-full">
+      <p className="text-xl">{rotulo}</p>
+      <Palavra className="my-1 max-h-64 min-h-16 flex-1">{destaque}</Palavra>
+      <p className="text-balance text-cinza">{aviso}</p>
     </Papel>
-    {children}
-    <Papel><Placar mesa={mesa} /></Papel>
+    <div className="grid gap-3 sm:gap-4 largo:my-auto">
+      {children}
+      <Papel>
+        {resumo && <div className="mb-4 border-b-2 border-dashed border-linha pb-4">{resumo}</div>}
+        <Placar mesa={mesa} />
+      </Papel>
+    </div>
   </Tela>
 );
 
@@ -131,11 +136,11 @@ export function Final({ mesa }: { mesa: Mesa }) {
       jogo={mesa.jogo}
       pe={<><Button className="acao" onClick={() => mesa.acaba(false)}>Voltar</Button><Acao onClick={mesa.zera}>Nova partida</Acao></>}
     >
-      <Papel className="my-auto">
-        <p className="text-center">{venceram.length > 1 ? "Empate entre" : "Venceu"}</p>
-        {venceram.map((e) => <Palavra key={e.id} className="mt-1 h-28 text-acento">{e.nome}</Palavra>)}
-        <div className="mt-5"><Placar mesa={mesa} ordenado /></div>
+      <Papel className="flex flex-1 flex-col justify-center text-center largo:h-full">
+        <p className="text-xl">{venceram.length > 1 ? "Empate entre" : "Venceu"}</p>
+        {venceram.map((e) => <Palavra key={e.id} className="mt-1 max-h-64 min-h-16 flex-1 text-acento">{e.nome}</Palavra>)}
       </Papel>
+      <Papel className="largo:my-auto"><Placar mesa={mesa} ordenado /></Papel>
     </Tela>
   );
 }

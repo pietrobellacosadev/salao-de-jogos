@@ -1,9 +1,9 @@
 import { Button } from "glisse";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Final, Intervalo, type Mesa, Nomes, usePartida } from "../equipes.tsx";
-import { alarme, ligaSom, SOM, som, useBaralho, useCronometro, usePersistido, useTelaAcesa } from "../ganchos.ts";
+import { alarme, ligaSom, SOM, som, useBaralho, useCronometro, usePersistido } from "../ganchos.ts";
 import { type Gesto, leitor, teto } from "../inclinacao.ts";
-import { Acao, Escolha, Espera, Icone, Palavra, Papel, Regras, Tela } from "../pecas.tsx";
+import { Acao, Escolha, Espera, Icone, ignoraToques, Palavra, Papel, Regras, Tela } from "../pecas.tsx";
 
 const TEMAS = { esporte: "Esporte", filmes: "Filmes", pessoas: "Pessoas", lugares: "Lugares", animais: "Animais", mix: "Mix" };
 type Tema = keyof typeof TEMAS;
@@ -75,7 +75,6 @@ export function QuemSouEu() {
 }
 
 function Rodada({ mesa, tema, aoFim }: { mesa: Mesa; tema: Tema; aoFim: (jogadas: Jogada[]) => void }) {
-  useTelaAcesa();
   const baralho = useBaralho<string>(`quem-sou-eu/${tema}`);
   const [valendo, setValendo] = useState(false);
   const [jogadas, setJogadas] = useState<Jogada[]>([]);
@@ -85,6 +84,7 @@ function Rodada({ mesa, tema, aoFim }: { mesa: Mesa; tema: Tema; aoFim: (jogadas
   const pronto = baralho.carta !== undefined;
   const contagem = useCronometro(pronto && !valendo ? 5 : null, () => (som(SOM.acertou), setValendo(true)));
   const restante = useCronometro(valendo ? 60 : null, () => {
+    ignoraToques();
     alarme();
     if (!gesto) baralho.proxima(); // a que ficou na tela já foi vista
     aoFim(jogadas);
@@ -122,7 +122,7 @@ function Rodada({ mesa, tema, aoFim }: { mesa: Mesa; tema: Tema; aoFim: (jogadas
   if (!pronto) return <Tela jogo="quem-sou-eu"><Espera {...baralho} /></Tela>;
   const cor = gesto === "acertou" ? "bg-azul text-white" : gesto === "pulou" ? "bg-laranja text-white" : "bg-white";
   return (
-    <div className={`fixed inset-0 overflow-hidden ${cor}`} data-glisse-refraction="off">
+    <div className={`fixed inset-0 touch-none overflow-hidden select-none ${cor}`} data-glisse-refraction="off">
       <div className="testa flex flex-col" style={{ "--lado": lado } as React.CSSProperties}>
         {valendo ? (
           <>

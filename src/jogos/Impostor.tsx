@@ -6,7 +6,7 @@ import { Acao, Escolha, Espera, Icone, Minuto, Palavra, Papel, Passos, Regras, T
 
 type Carta = { palavra: string; dicas: string[] };
 type Minha = Carta & { vezes: number }; // quantas rodadas já usaram esta palavra
-const FONTES = { misturar: "Todas", minhas: "Só minhas", sorteio: "Sorteadas" };
+const FONTES = { misturar: "Todas", minhas: "Minhas", sorteio: "Do jogo" };
 type Fonte = keyof typeof FONTES;
 type Rodada = { palavra: string; dica?: string; impostores: string[]; vez: number; revelada?: boolean };
 
@@ -47,26 +47,30 @@ export function Impostor() {
   if (!rodada)
     return (
       <Tela jogo="impostor" pe={<Acao disabled={!pronto} onClick={sorteia}>Distribuir cartas</Acao>}>
-        {baralho.erro && !baralho.carta && <Espera {...baralho} />}
-        <Nomes titulo="Quem joga, na ordem" padrao="Pessoa" minimo={3} lista={lista} aoMudar={setLista} />
-        <Papel className="grid gap-4">
-          <div className="flex items-center gap-4">
-            <span className="flex-1">Impostores</span>
-            <strong className="font-cartaz text-2xl font-black">{impostores}</strong>
-            <Passos aria-label="Impostores" min={1} max={maximo} value={impostores} onValueChange={(n) => setAjustes((a) => ({ ...a, impostores: n }))} />
-          </div>
-          <p className="-mt-3 text-cinza">Até {maximo} com {pessoas.length} pessoas.</p>
-          <label className="flex items-center justify-between gap-4">Dar uma dica ao impostor <Switch checked={ajustes.comDica} onCheckedChange={(comDica) => setAjustes((a) => ({ ...a, comDica }))} /></label>
-        </Papel>
-        <MinhasPalavras minhas={minhas} aoMudar={setMinhas} fonte={ajustes.fonte} aoMudarFonte={(fonte) => setAjustes((a) => ({ ...a, fonte }))} />
-        <Regras
-          itens={[
-            "O celular passa de mão em mão. Cada pessoa segura o botão para ver a própria carta.",
-            "Todos recebem a mesma palavra, menos o impostor.",
-            "Na ordem, cada um fala uma palavra ligada à secreta, sem entregar demais.",
-            "Depois, 1 minuto de conversa. Tocou o alarme: votem em quem é o impostor e toquem em Revelar.",
-          ]}
-        />
+        <div className="grid gap-4">
+          {baralho.erro && !baralho.carta && <Espera {...baralho} />}
+          <Nomes titulo="Quem joga, na ordem" padrao="Pessoa" minimo={3} lista={lista} aoMudar={setLista} />
+          <Papel className="grid gap-4">
+            <div className="flex items-center gap-4">
+              <span className="flex-1">Impostores</span>
+              <strong className="font-cartaz text-2xl font-black">{impostores}</strong>
+              <Passos titulo="Impostores" min={1} max={maximo} valor={impostores} aoMudar={(n) => setAjustes((a) => ({ ...a, impostores: n }))} />
+            </div>
+            <p className="-mt-3 text-cinza">Até {maximo} com {pessoas.length} pessoas.</p>
+            <label className="flex items-center justify-between gap-4">Dar uma dica ao impostor <Switch checked={ajustes.comDica} onCheckedChange={(comDica) => setAjustes((a) => ({ ...a, comDica }))} /></label>
+          </Papel>
+        </div>
+        <div className="grid gap-4">
+          <MinhasPalavras minhas={minhas} aoMudar={setMinhas} fonte={ajustes.fonte} aoMudarFonte={(fonte) => setAjustes((a) => ({ ...a, fonte }))} />
+          <Regras
+            itens={[
+              "O celular passa de mão em mão. Cada pessoa segura o botão para ver a própria carta.",
+              "Todos recebem a mesma palavra, menos o impostor.",
+              "Na ordem, cada um fala uma palavra ligada à secreta, sem entregar demais.",
+              "Depois, 1 minuto de conversa. Tocou o alarme: votem em quem é o impostor e toquem em Revelar.",
+            ]}
+          />
+        </div>
       </Tela>
     );
 
@@ -79,12 +83,14 @@ export function Impostor() {
   const culpados = pessoas.filter((p) => rodada.impostores.includes(p.id));
   if (rodada.revelada)
     return (
-      <Tela jogo="impostor" pe={<><Button className="acao" onClick={() => setRodada(null)}>Mudar</Button><Acao disabled={!pronto} onClick={sorteia}>Nova rodada</Acao></>}>
-        <Papel className="my-auto text-center">
-          <p>{culpados.length > 1 ? "Os impostores eram" : "O impostor era"}</p>
-          {culpados.map((p) => <Palavra key={p.id} className="mt-1 h-24 text-laranja">{p.nome}</Palavra>)}
-          <p className="mt-6">A palavra era</p>
-          <Palavra className="mt-1 h-24">{rodada.palavra}</Palavra>
+      <Tela jogo="impostor" fixa pe={<><Button className="acao" onClick={() => setRodada(null)}>Mudar</Button><Acao disabled={!pronto} onClick={sorteia}>Nova rodada</Acao></>}>
+        <Papel className="flex min-h-0 flex-1 flex-col justify-center text-center largo:h-full">
+          <p className="text-xl">{culpados.length > 1 ? "Os impostores eram" : "O impostor era"}</p>
+          {culpados.map((p) => <Palavra key={p.id} className="mt-1 max-h-52 min-h-0 flex-1 text-laranja">{p.nome}</Palavra>)}
+        </Papel>
+        <Papel className="flex min-h-0 flex-1 flex-col justify-center text-center largo:h-full">
+          <p className="text-xl">A palavra era</p>
+          <Palavra className="mt-1 max-h-52 min-h-0 flex-1">{rodada.palavra}</Palavra>
         </Papel>
       </Tela>
     );
@@ -99,12 +105,14 @@ function Conversa({ pessoas, impostores, cancelar, aoRevelar }: { pessoas: Nome[
       jogo="impostor" topo={<><Minuto parado={fase === "palavras"} aoAcabar={() => setFase("voto")} />{cancelar}</>}
       pe={fase === "palavras" ? <Acao onClick={() => (ligaSom(), setFase("conversa"))}>Começar a conversa</Acao> : <Acao icon={<Icone nome="olho" />} onClick={aoRevelar}>Revelar</Acao>}
     >
-      <Papel className="my-auto">
-        <h2 className="titulo" aria-live="polite">{{ palavras: "Falem nesta ordem", conversa: "Quem é o impostor?", voto: "Acabou o tempo: votem!" }[fase]}</h2>
-        <ol className="mt-2 grid grid-cols-1 gap-1">
-          {pessoas.map((p, i) => <li key={p.id} className="flex items-baseline gap-3 text-xl"><span className="font-cartaz w-7 text-right font-black text-azul">{i + 1}</span><span className="min-w-0 truncate">{p.nome}</span></li>)}
+      <Papel className="flex min-h-0 flex-1 flex-col justify-center text-center largo:h-full">
+        <h2 aria-live="polite" className="flex min-h-24 flex-1 max-h-64"><Palavra className="flex-1">{{ palavras: "Falem na ordem", conversa: impostores > 1 ? "Quem são os impostores?" : "Quem é o impostor?", voto: "Votem agora!" }[fase]}</Palavra></h2>
+        <p className="mt-3 text-balance text-cinza">{impostores > 1 ? `Há ${impostores} impostores na roda.` : "Há 1 impostor na roda."}{fase === "palavras" && " Cada um fala uma palavra. Depois, 1 minuto de conversa."}</p>
+      </Papel>
+      <Papel className="largo:my-auto">
+        <ol className="grid grid-cols-1 gap-1">
+          {pessoas.map((p, i) => <li key={p.id} className="flex items-baseline gap-3 text-xl"><span className="font-cartaz w-7 text-right font-black text-acento">{i + 1}</span><span className="min-w-0 truncate">{p.nome}</span></li>)}
         </ol>
-        <p className="mt-4 text-cinza">{impostores > 1 ? `Há ${impostores} impostores na roda.` : "Há 1 impostor na roda."} Cada um fala uma palavra. Depois, 1 minuto de conversa.</p>
       </Papel>
     </Tela>
   );
@@ -129,25 +137,31 @@ function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { no
       pe={
         <>
           <Button
-            variant={guardada ? "glass" : "filled"} icon={<Icone nome="olho" />} className="acao flex-1 touch-none" onContextMenu={(e) => e.preventDefault()}
+            variant={guardada ? "glass" : "filled"} icon={<Icone nome="olho" />} className="acao flex-1 touch-none!" onContextMenu={(e) => e.preventDefault()}
+            onTouchEnd={(e) => e.preventDefault()} // senão, no Android, um toque curto acionaria também o "Já vi" que nasce embaixo do dedo
             onPointerDown={mostra} onKeyDown={(e) => [" ", "Enter"].includes(e.key) && mostra()}
           >{vendo ? "Solte para esconder" : viu ? "Ver de novo" : "Segure para ver"}</Button>
-          {guardada && <Acao onClick={aoPassar}>{seguinte ? "Já vi" : "Todos viram"}</Acao>}
+          {guardada && (
+            <Acao onClick={aoPassar}>
+              <span className="grid grid-cols-1 leading-tight">Já vi<small className="truncate text-[15px] font-medium">{seguinte ? `passar para ${seguinte}` : "todos viram"}</small></span>
+            </Acao>
+          )}
         </>
       }
     >
-      <div className="text-center text-white">
-        <p className="text-xl font-bold">{guardada && seguinte ? "Guarde segredo e passe para" : "Este celular agora é de"}</p>
-        <Palavra className="mt-1 h-20">{guardada && seguinte ? seguinte : nome}</Palavra>
+      <div className="text-center text-white largo:my-auto">
+        {/* O nome da próxima pessoa só aparece grande depois do "Já vi": antes dele, "Ver de novo" ainda mostra a carta desta. */}
+        <p className="text-xl font-bold">{viu ? "Guarde segredo," : "Este celular agora é de"}</p>
+        <Palavra className="mt-1 h-20 largo:h-[35dvh]">{nome}</Palavra>
       </div>
       <Papel className="flex min-h-0 flex-1 flex-col justify-center text-center select-none" aria-live="polite">
         {vendo ? (
           <>
             <p>{impostor ? "Você é o" : "A palavra é"}</p>
-            <Palavra className="my-2 h-40">{impostor ? "Impostor" : rodada.palavra}</Palavra>
+            <Palavra className="my-2 max-h-64 min-h-0 flex-1">{impostor ? "Impostor" : rodada.palavra}</Palavra>
             <p className="min-h-[3lh]">{!impostor ? "Não deixe o impostor perceber qual é." : rodada.dica ? <>Sua dica: <strong>{rodada.dica}</strong></> : "Sem dica nesta rodada. Finja que sabe."}</p>
           </>
-        ) : <img src="/capas/verso.svg" alt="Carta virada para baixo" className="size-full min-h-0 rounded-2xl object-cover" />}
+        ) : <img src="/capas/verso.svg" alt="Carta virada para baixo" className="pointer-events-none size-full min-h-0 rounded-2xl object-cover" />}
       </Papel>
     </Tela>
   );
@@ -169,8 +183,8 @@ function MinhasPalavras({ minhas, aoMudar, fonte, aoMudarFonte }: { minhas: Minh
     <Papel>
       <h2 className="titulo">Minhas palavras</h2>
       <form onSubmit={salva} className="mt-3 grid grid-cols-1 gap-2">
-        <Input aria-label="Palavra" placeholder="Palavra" maxLength={30} value={palavra} onValueChange={setPalavra} autoComplete="off" />
-        <Input aria-label="Dicas para o impostor, separadas por vírgula" placeholder="Dicas, separadas por vírgula" value={dicas} onValueChange={setDicas} autoComplete="off" />
+        <Input className="w-full!" aria-label="Palavra" placeholder="Palavra" maxLength={30} value={palavra} onValueChange={setPalavra} autoComplete="off" />
+        <Input className="w-full!" aria-label="Dicas para o impostor, separadas por vírgula" placeholder="Dicas, separadas por vírgula" value={dicas} onValueChange={setDicas} autoComplete="off" />
         <Button type="submit" icon={<Icone nome="mais" />} disabled={!palavra.trim()}>Adicionar palavra</Button>
       </form>
       {minhas.length > 0 && (

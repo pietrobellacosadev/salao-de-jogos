@@ -22,7 +22,7 @@ export function NaoPode() {
             "Quem segura o celular explica a palavra para a própria equipe, sem falar nenhuma das 5 proibidas.",
             "Não vale falar a palavra em outro idioma, no diminutivo, nem parte dela.",
             "Acertou: 1 ponto para a equipe.",
-            "Passou a carta ou falou o que não podia: 1 ponto para o outro time.",
+            "Passou a carta ou falou o que não podia: 1 ponto para cada equipe adversária.",
             "A vez dura 1 minuto. Tocou o alarme, acabou.",
           ]}
         />
@@ -75,7 +75,7 @@ function Rodada({ mesa, carta, proxima, aoFim }: { mesa: Mesa; carta: Carta; pro
       pe={
         <>
           <Button className="acao flex-1" onClick={() => joga("passou")}>
-            <span className="grid leading-tight">Passar<small className="truncate text-[15px] font-medium">+1 {outras.length > 1 ? "para os outros" : outras[0].nome}</small></span>
+            <span className="grid grid-cols-1 leading-tight">Passar<small className="truncate text-[15px] font-medium">+1 {outras.length > 1 ? "para os outros" : outras[0].nome}</small></span>
           </Button>
           <Acao icon={<Icone nome="certo" />} onClick={() => joga("acertou")}>Acertou</Acao>
         </>
@@ -86,14 +86,16 @@ function Rodada({ mesa, carta, proxima, aoFim }: { mesa: Mesa; carta: Carta; pro
           <p className="text-center text-cinza">Sua palavra é</p>
           <Palavra className="min-h-0 flex-1">{carta.palavra}</Palavra>
         </div>
-        {/* As proibidas dividem a altura que têm, e a letra acompanha: em celular baixo a palavra não some. */}
-        <div className="destaca-baixo @container-[size] -mt-px flex min-h-0 flex-7 flex-col rounded-b-[28px] border-t-2 border-dashed border-linha bg-white px-5 pt-3 pb-4">
-          <p className="titulo text-center text-[min(1.25rem,10cqh)]">Não pode falar</p>
-          <ul className="mt-[2cqh] grid min-h-0 flex-1 auto-rows-fr gap-[1.5cqh] text-[min(1.375rem,9cqh)] leading-none">
-            {carta.proibidas.map((p) => (
-              <li key={p} className="flex items-center gap-3 rounded-xl bg-laranja/10 px-4 font-semibold"><span aria-hidden className="h-1 w-5 shrink-0 -rotate-12 rounded bg-laranja" />{p}</li>
-            ))}
-          </ul>
+        {/* As proibidas dividem a altura que têm, e a letra acompanha: em celular baixo a palavra não some. Na tela larga são blocos, e o rótulo ocupa o primeiro. */}
+        <div className="destaca-baixo @container-[size] -mt-px min-h-0 flex-7 rounded-b-[28px] border-t-2 border-dashed border-linha bg-white px-5 pt-3 pb-4 largo:flex-4">
+          <div className="grid size-full grid-rows-[auto_repeat(5,1fr)] gap-[1.5cqh] text-[min(1.375rem,9cqh)] leading-none largo:grid-cols-3 largo:grid-rows-2 largo:gap-[4cqh] largo:text-[min(1.75rem,17cqh)]">
+            <p className="titulo pb-[0.5cqh] text-center text-[min(1.25rem,10cqh)] largo:self-center largo:text-[1em]">Não pode falar</p>
+            <ul className="contents">
+              {carta.proibidas.map((p) => (
+                <li key={p} className="flex min-h-0 items-center gap-3 rounded-xl bg-laranja/10 px-4 font-semibold"><span aria-hidden className="h-1 w-5 shrink-0 -rotate-12 rounded bg-laranja" />{p}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </Tela>

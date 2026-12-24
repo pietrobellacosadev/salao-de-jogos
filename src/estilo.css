@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "@fontsource-variable/anybody/wdth.css";
 
+/* A tela larga (computador, tablet ou celular deitado) põe em colunas o que o celular em pé empilha. */
+@custom-variant largo (@media (orientation: landscape) and (min-width: 40rem));
+/* O cartaz do menu quando fica mais alto do que largo. */
+@custom-variant empe (@container (max-aspect-ratio: 1));
+
 /* Duas tintas sobre papel branco. `tinta` é o azul quase preto do texto; `acento` é a cor que contrasta com o fundo do jogo aberto. */
 @theme {
   --color-azul: #0085ce;
@@ -8,10 +13,14 @@
   --color-tinta: #06202e;
   --color-cinza: #4c626e;
   --color-linha: #d5e0e6;
-  --color-acento: var(--acento);
   --font-cartaz: "Anybody Variable", system-ui, sans-serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow-papel: 0 10px 30px rgb(6 32 46 / 0.22);
+}
+/* `inline` porque estas mudam em cada jogo: sem ele, valeria para todos a cor lida na raiz da página. */
+@theme inline {
+  --color-acento: var(--acento);
+  --color-chao: var(--chao);
 }
 
 :root {
@@ -20,6 +29,7 @@
   --lg-on: var(--color-azul);
   --lg-foreground: var(--color-tinta);
   --lg-placeholder: var(--color-cinza);
+  --lg-ring: var(--color-tinta);
   /* Tamanho de dedo em todos os controles: jogo de festa se joga com pressa. */
   --lg-control-size: 48px;
   --lg-control-font: 17px;
@@ -27,12 +37,15 @@
   color-scheme: light;
 }
 /* Repetido aqui porque o Glisse lê a cor de preenchimento de quem está mais perto do botão. */
-[data-chao] { --lg-fill: var(--acento); }
-[data-chao="azul"] { --acento: var(--color-laranja); }
+[data-chao] { --lg-fill: var(--acento); --chao: var(--color-laranja); }
+[data-chao="azul"] { --acento: var(--color-laranja); --chao: var(--color-azul); }
+/* Com "Aumentar contraste" ligado, o Glisse cobre todo vidro com um véu branco, e o texto do botão cheio sumiria. */
+.lg-button[data-variant="filled"] { --lg-glass: transparent; }
 /* Vidro sobre papel branco some: aqui ele ganha um tom. */
-[data-glisse-refraction="off"] { --lg-glass: rgb(6 32 46 / 0.07); --lg-glass-active: rgb(6 32 46 / 0.13); --lg-field-glass: rgb(6 32 46 / 0.07); }
+[data-glisse-refraction="off"] { --lg-glass: rgb(6 32 46 / 0.07); --lg-field-glass: rgb(6 32 46 / 0.07); --lg-field-glass-active: rgb(6 32 46 / 0.13); }
 
 @layer base {
+  html { overscroll-behavior: none; } /* puxar para atualizar jogaria fora a vez em andamento */
   body { @apply font-sans text-tinta bg-white text-[17px] antialiased; }
   h1, h2 { @apply text-balance; }
   a, button, input, label { @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta; }

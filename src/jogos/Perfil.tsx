@@ -22,7 +22,8 @@ export function Perfil() {
         <Regras
           itens={[
             "Uma pessoa lê a carta e não responde. Só ela olha a tela. Troquem de leitor a cada carta.",
-            "As dicas vão da mais difícil para a mais fácil. Leia uma e marque: a equipe da vez tem 1 minuto para o palpite.",
+            "As dicas vão da mais difícil para a mais fácil. Leia a que está grande e toque nela: a equipe da vez tem 1 minuto para o palpite.",
+            "Para reler uma dica, ou escolher outra pelo número, toque nela: a letra aumenta.",
             "Errou, ou tocou o alarme: a vez passa para a equipe seguinte.",
             "Acertar na primeira dica vale 20 pontos. Cada dica a mais tira 1.",
           ]}
@@ -61,10 +62,11 @@ export function Perfil() {
       }
       pe={<Acao icon={<Icone nome="passar" />} onClick={() => setPerguntando(true)}>Próxima carta</Acao>}
     >
-      <section className="-mx-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-white shadow-papel">
-        <header className="border-b-2 border-dashed border-linha px-4 pt-2 pb-1">
-          <p className="flex justify-between gap-3 text-[15px] leading-tight" aria-live="polite"><span className="shrink-0">{CATEGORIAS[carta.categoria]}, <strong>{usadas.length}</strong> de 20 dicas</span><span className="truncate">Vez de <strong>{palpite.nome}</strong></span></p>
-          <Palavra className="h-[clamp(2.5rem,7dvh,5rem)]">{carta.resposta}</Palavra>
+      <section className="flex min-h-0 max-sm:-mx-2 flex-1 flex-col overflow-hidden rounded-[28px] bg-white shadow-papel">
+        <header className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b-2 border-dashed border-linha px-4 pt-2 pb-1 text-[15px] leading-tight largo:grid-cols-[1fr_2fr_1fr] largo:items-center">
+          <p aria-live="polite">{CATEGORIAS[carta.categoria]}, <strong>{usadas.length}</strong> de 20 dicas</p>
+          <p aria-live="polite" className="truncate text-right largo:order-last">Vez de <strong>{palpite.nome}</strong></p>
+          <Palavra className="col-span-2 h-[clamp(2.5rem,7dvh,5rem)] largo:col-span-1">{carta.resposta}</Palavra>
         </header>
         <Dicas dicas={carta.dicas} usadas={usadas} aoMarcar={(i) => setUsadas((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]))} />
       </section>
@@ -82,14 +84,15 @@ export function Perfil() {
   );
 }
 
-/** As 20 dicas inteiras na tela, sem rolar, na maior letra que couber. A próxima a ler fica maior que as outras: é a que se lê e se toca. */
+/** As 20 dicas inteiras na tela, sem rolar, na maior letra que couber. Uma fica grande: a próxima, ou a que a pessoa tocou. Só ela marca, porque nas pequenas é fácil errar a linha. */
 function Dicas({ dicas, usadas, aoMarcar }: { dicas: string[]; usadas: number[]; aoMarcar: (i: number) => void }) {
   const lista = useRef<HTMLOListElement>(null);
-  const proxima = dicas.findIndex((_, i) => !usadas.includes(i));
+  const [tocada, setTocada] = useState<number>();
+  const grande = tocada ?? dicas.findIndex((_, i) => !usadas.includes(i));
   useLayoutEffect(() => {
     const ol = lista.current!;
     const ajusta = () => {
-      let [cabe, estoura] = [6, 20];
+      let [cabe, estoura] = [6, 24];
       while (estoura - cabe > 0.2) {
         const letra = (cabe + estoura) / 2;
         ol.style.fontSize = `${letra}px`;
@@ -102,16 +105,22 @@ function Dicas({ dicas, usadas, aoMarcar }: { dicas: string[]; usadas: number[];
     const olha = new ResizeObserver(ajusta);
     olha.observe(ol);
     return () => olha.disconnect();
-  }, [dicas, proxima]);
+  }, [dicas, grande]);
   return (
-    <ol ref={lista} className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-1.5 leading-[1.15]">
+    <ol ref={lista} className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-1.5 leading-[1.15] [scrollbar-width:none] largo:grid largo:grid-flow-col largo:grid-cols-2 largo:grid-rows-[repeat(11,auto)] largo:content-between largo:gap-x-4 largo:px-3">
       {dicas.map((dica, i) => (
-        <li key={i}>
-          <label className={`flex cursor-pointer items-center gap-[0.5em] rounded-xl px-1.5 py-[0.1em] has-checked:text-cinza has-focus-visible:bg-linha/50 ${i === proxima ? "bg-azul/12 py-[0.3em] text-[max(1rem,1.3em)] font-semibold" : ""}`}>
-            <input type="checkbox" className="peer sr-only" checked={usadas.includes(i)} onChange={() => aoMarcar(i)} />
-            <span className="font-cartaz grid size-[2em] shrink-0 place-items-center rounded-full border border-azul text-[0.8em] font-extrabold peer-checked:bg-azul peer-checked:text-white [&>svg]:size-[1.4em]">{usadas.includes(i) ? <Icone nome="certo" /> : i + 1}</span>
-            <span>{dica}</span>
-          </label>
+        <li key={i} className={`flex items-center rounded-xl ${i === grande ? "bg-azul/12 text-[max(1rem,1.3em)] font-semibold largo:col-span-full largo:row-start-1" : usadas.includes(i) ? "text-cinza" : ""}`}>
+          <button
+            type="button" aria-current={i === grande} className={`flex flex-1 items-center gap-[0.5em] rounded-xl px-1.5 text-left ${i === grande ? "py-[0.3em]" : "py-[0.1em]"}`}
+            onClick={() => {
+              setTocada(i === grande ? undefined : i);
+              if (i === grande && !usadas.includes(i)) aoMarcar(i);
+            }}
+          >
+            <span className={`font-cartaz grid shrink-0 place-items-center text-[0.85em] font-extrabold ${i === grande ? "size-[2em] rounded-full bg-azul text-white" : "w-[1.7em] text-azul"} [&>svg]:size-[1.2em]`}>{usadas.includes(i) ? <Icone nome="certo" /> : i + 1}</span>
+            <span>{usadas.includes(i) && <span className="sr-only">Lida: </span>}{dica}</span>
+          </button>
+          {i === tocada && usadas.includes(i) && <button type="button" className="p-2 text-[15px] font-normal underline" onClick={() => (setTocada(undefined), aoMarcar(i))}>Desmarcar</button>}
         </li>
       ))}
     </ol>
