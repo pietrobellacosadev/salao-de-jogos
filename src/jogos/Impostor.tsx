@@ -1,14 +1,14 @@
 import { Button, Input, Switch } from "glisse";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { comNome, type Nome, Nomes, novoNome } from "../equipes.tsx";
-import { ligaSom, useBaralho, usePersistido } from "../ganchos.ts";
-import { Acao, Escolha, Espera, Icone, Minuto, Palavra, Papel, Passos, Regras, Tela } from "../pecas.tsx";
+import { useBaralho, usePersistido } from "../ganchos.ts";
+import { Acao, Escolha, Espera, Icone, Palavra, Papel, Passos, Regras, Tela } from "../pecas.tsx";
 
 type Carta = { palavra: string; dicas: string[] };
 type Minha = Carta & { vezes: number }; // quantas rodadas já usaram esta palavra
 const FONTES = { misturar: "Todas", minhas: "Minhas", sorteio: "Do jogo" };
 type Fonte = keyof typeof FONTES;
-type Rodada = { palavra: string; dica?: string; impostores: string[]; vez: number; revelada?: boolean };
+type Rodada = { palavra: string; dica?: string; impostores: string[]; comeca: number; vez: number; revelada?: boolean };
 
 export function Impostor() {
   const baralho = useBaralho<Carta>("impostor");
@@ -40,6 +40,7 @@ export function Impostor() {
       palavra: carta.palavra,
       dica: ajustes.comDica ? carta.dicas[Math.floor(Math.random() * carta.dicas.length)] : undefined,
       impostores: naSorte.slice(0, impostores).map((p) => p.id),
+      comeca: Math.floor(Math.random() * pessoas.length),
       vez: 0,
     });
   };
@@ -64,10 +65,10 @@ export function Impostor() {
           <MinhasPalavras minhas={minhas} aoMudar={setMinhas} fonte={ajustes.fonte} aoMudarFonte={(fonte) => setAjustes((a) => ({ ...a, fonte }))} />
           <Regras
             itens={[
-              "O celular passa de mão em mão. Cada pessoa segura o botão para ver a própria carta.",
+              "O celular passa de mão em mão. Cada pessoa segura o dedo na carta para ver a palavra e passa adiante.",
               "Todos recebem a mesma palavra, menos o impostor.",
-              "Na ordem, cada um fala uma palavra ligada à secreta, sem entregar demais.",
-              "Depois, 1 minuto de conversa. Tocou o alarme: votem em quem é o impostor e toquem em Revelar.",
+              "O salão sorteia quem começa. Na ordem, cada um fala uma palavra ligada à secreta, sem entregar demais.",
+              "Conversem, votem em quem é o impostor e toquem em Revelar.",
             ]}
           />
         </div>
@@ -94,35 +95,38 @@ export function Impostor() {
         </Papel>
       </Tela>
     );
-  return <Conversa pessoas={pessoas} impostores={culpados.length} cancelar={cancelar} aoRevelar={() => muda({ revelada: true })} />;
+  return <Sorteio nomes={pessoas.map((p) => p.nome)} comeca={rodada.comeca} impostores={culpados.length} topo={cancelar} aoRevelar={() => muda({ revelada: true })} />;
 }
 
-/** Todos já viram a carta. O minuto só corre quando a turma manda, depois que cada um falou a sua palavra. */
-function Conversa({ pessoas, impostores, cancelar, aoRevelar }: { pessoas: Nome[]; impostores: number; cancelar: ReactNode; aoRevelar: () => void }) {
-  const [fase, setFase] = useState<"palavras" | "conversa" | "voto">("palavras");
+/** Todos já viram a carta: a roda de nomes gira, vai perdendo força e para em quem começa a falar. */
+function Sorteio({ nomes, comeca, impostores, topo, aoRevelar }: { nomes: string[]; comeca: number; impostores: number; topo: ReactNode; aoRevelar: () => void }) {
+  const [faltam, setFaltam] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 16));
+  useEffect(() => {
+    if (!faltam) return;
+    const t = setTimeout(() => setFaltam(faltam - 1), 240 - faltam * 12);
+    return () => clearTimeout(t);
+  }, [faltam]);
+  const roda = nomes.map((_, i) => nomes[(comeca + faltam + i) % nomes.length]);
   return (
-    <Tela
-      jogo="impostor" topo={<><Minuto parado={fase === "palavras"} aoAcabar={() => setFase("voto")} />{cancelar}</>}
-      pe={fase === "palavras" ? <Acao onClick={() => (ligaSom(), setFase("conversa"))}>Começar a conversa</Acao> : <Acao icon={<Icone nome="olho" />} onClick={aoRevelar}>Revelar</Acao>}
-    >
-      <Papel className="flex min-h-0 flex-1 flex-col justify-center text-center largo:h-full">
-        <h2 aria-live="polite" className="flex min-h-24 flex-1 max-h-64"><Palavra className="flex-1">{{ palavras: "Falem na ordem", conversa: impostores > 1 ? "Quem são os impostores?" : "Quem é o impostor?", voto: "Votem agora!" }[fase]}</Palavra></h2>
-        <p className="mt-3 text-balance text-cinza">{impostores > 1 ? `Há ${impostores} impostores na roda.` : "Há 1 impostor na roda."}{fase === "palavras" && " Cada um fala uma palavra. Depois, 1 minuto de conversa."}</p>
+    <Tela jogo="impostor" topo={topo} pe={<Acao disabled={faltam > 0} icon={<Icone nome="olho" />} onClick={aoRevelar}>{impostores > 1 ? "Revelar os impostores" : "Revelar o impostor"}</Acao>}>
+      <Papel aria-live="polite" aria-busy={faltam > 0} className="flex flex-1 flex-col justify-center text-center largo:h-full">
+        <p className="text-xl">{faltam ? "Sorteando..." : "Quem começa a falar é"}</p>
+        <Palavra className={`my-1 max-h-64 min-h-24 flex-1 ${faltam ? "" : "text-laranja"}`}>{roda[0]}</Palavra>
+        <p className="text-balance text-cinza">{impostores > 1 ? `Há ${impostores} impostores na roda.` : "Há 1 impostor na roda."} Na ordem, cada um fala uma palavra. Depois, votem.</p>
       </Papel>
       <Papel className="largo:my-auto">
         <ol className="grid grid-cols-1 gap-1">
-          {pessoas.map((p, i) => <li key={p.id} className="flex items-baseline gap-3 text-xl"><span className="font-cartaz w-7 text-right font-black text-acento">{i + 1}</span><span className="min-w-0 truncate">{p.nome}</span></li>)}
+          {roda.map((nome, i) => <li key={i} className="flex items-baseline gap-3 text-xl"><span className="font-cartaz w-7 text-right font-black text-acento">{i + 1}</span><span className="min-w-0 truncate">{nome}</span></li>)}
         </ol>
       </Papel>
     </Tela>
   );
 }
 
-/** A carta só aparece com o dedo no botão. A do impostor é igual às outras de longe: mesma cor e mesmo arranjo, para ninguém descobrir de relance. */
+/** A palavra só aparece com o dedo na carta. A do impostor é igual às outras de longe: mesma cor e mesmo arranjo, para ninguém descobrir de relance. */
 function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { nome: string; seguinte?: string; impostor: boolean; rodada: Rodada; topo: ReactNode; aoPassar: () => void }) {
   const [vendo, setVendo] = useState(false);
   const [viu, setViu] = useState(false);
-  const guardada = viu && !vendo;
   const mostra = () => (setVendo(true), setViu(true));
   useEffect(() => {
     if (!vendo) return;
@@ -135,34 +139,31 @@ function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { no
     <Tela
       jogo="impostor" fixa topo={topo}
       pe={
-        <>
-          <Button
-            variant={guardada ? "glass" : "filled"} icon={<Icone nome="olho" />} className="acao flex-1 touch-none!" onContextMenu={(e) => e.preventDefault()}
-            onTouchEnd={(e) => e.preventDefault()} // senão, no Android, um toque curto acionaria também o "Já vi" que nasce embaixo do dedo
-            onPointerDown={mostra} onKeyDown={(e) => [" ", "Enter"].includes(e.key) && mostra()}
-          >{vendo ? "Solte para esconder" : viu ? "Ver de novo" : "Segure para ver"}</Button>
-          {guardada && (
-            <Acao onClick={aoPassar}>
-              <span className="grid grid-cols-1 leading-tight">Já vi<small className="truncate text-[15px] font-medium">{seguinte ? `passar para ${seguinte}` : "todos viram"}</small></span>
-            </Acao>
-          )}
-        </>
+        <Acao disabled={!viu || vendo} onClick={aoPassar}>
+          {seguinte ? <span className="grid grid-cols-1 leading-tight">Passar a carta<small className="truncate text-[15px] font-medium">para {seguinte}</small></span> : "Sortear quem começa"}
+        </Acao>
       }
     >
       <div className="text-center text-white largo:my-auto">
-        {/* O nome da próxima pessoa só aparece grande depois do "Já vi": antes dele, "Ver de novo" ainda mostra a carta desta. */}
         <p className="text-xl font-bold">{viu ? "Guarde segredo," : "Este celular agora é de"}</p>
         <Palavra className="mt-1 h-20 largo:h-[35dvh]">{nome}</Palavra>
       </div>
-      <Papel className="flex min-h-0 flex-1 flex-col justify-center text-center select-none" aria-live="polite">
+      <button
+        type="button" aria-label={vendo ? undefined : "Segure a carta para ver"} className="flex min-h-0 flex-1 touch-none flex-col justify-center rounded-[28px] bg-white p-4 text-center shadow-papel select-none [-webkit-touch-callout:none]"
+        onPointerDown={mostra} onKeyDown={(e) => [" ", "Enter"].includes(e.key) && mostra()} onContextMenu={(e) => e.preventDefault()}
+      >
         {vendo ? (
           <>
-            <p>{impostor ? "Você é o" : "A palavra é"}</p>
+            <span>{impostor ? "Você é o" : "A palavra é"}</span>
             <Palavra className="my-2 max-h-64 min-h-0 flex-1">{impostor ? "Impostor" : rodada.palavra}</Palavra>
-            <p className="min-h-[3lh]">{!impostor ? "Não deixe o impostor perceber qual é." : rodada.dica ? <>Sua dica: <strong>{rodada.dica}</strong></> : "Sem dica nesta rodada. Finja que sabe."}</p>
+            <span className="min-h-[3lh]">{!impostor ? "Não deixe o impostor perceber qual é." : rodada.dica ? <>Sua dica: <strong>{rodada.dica}</strong></> : "Sem dica nesta rodada. Finja que sabe."}</span>
           </>
-        ) : <img src="/capas/verso.svg" alt="Carta virada para baixo" className="pointer-events-none size-full min-h-0 rounded-2xl object-cover" />}
-      </Papel>
+        ) : (
+          <span className="grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-[url(/capas/verso.svg)] bg-cover bg-center">
+            <span className="titulo rounded-full bg-laranja px-6 py-3 text-white ring-10 ring-azul">Segure para ver</span>
+          </span>
+        )}
+      </button>
     </Tela>
   );
 }

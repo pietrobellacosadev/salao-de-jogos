@@ -49,7 +49,7 @@ export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: Re
   );
 }
 
-/** O minuto da vez, o mesmo em todos os jogos, com alarme no fim. `parado` espera em 1:00. */
+/** O minuto da vez, com alarme no fim. `parado` espera em 1:00. */
 export function Minuto({ parado, aoAcabar }: { parado?: boolean; aoAcabar?: () => void }) {
   const conta = useCronometro(parado ? null : 60, () => (ignoraToques(), alarme(), aoAcabar?.()));
   const restante = parado ? 60 : conta;
