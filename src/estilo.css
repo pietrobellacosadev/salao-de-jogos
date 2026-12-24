@@ -47,7 +47,8 @@
 [data-glisse-refraction="off"] { --lg-glass: rgb(6 32 46 / 0.07); --lg-field-glass: rgb(6 32 46 / 0.07); --lg-field-glass-active: rgb(6 32 46 / 0.13); }
 
 @layer base {
-  html { overscroll-behavior: none; } /* puxar para atualizar jogaria fora a vez em andamento */
+  html { scroll-padding-bottom: 6rem; } /* o campo em foco não fica embaixo do botão fixo no pé */
+  html, body { overscroll-behavior: none; } /* puxar para atualizar jogaria fora a vez em andamento */
   body { @apply font-sans text-tinta bg-white text-[17px] antialiased; }
   h1, h2 { @apply text-balance; }
   a, button, input, label { @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta; }
