@@ -101,7 +101,7 @@ function Conversa({ pessoas, impostores, cancelar, aoRevelar }: { pessoas: Nome[
     >
       <Papel className="my-auto">
         <h2 className="titulo" aria-live="polite">{{ palavras: "Falem nesta ordem", conversa: "Quem é o impostor?", voto: "Acabou o tempo: votem!" }[fase]}</h2>
-        <ol className="mt-3 grid grid-cols-1 gap-2">
+        <ol className="mt-2 grid grid-cols-1 gap-1">
           {pessoas.map((p, i) => <li key={p.id} className="flex items-baseline gap-3 text-xl"><span className="font-cartaz w-7 text-right font-black text-azul">{i + 1}</span><span className="min-w-0 truncate">{p.nome}</span></li>)}
         </ol>
         <p className="mt-4 text-cinza">{impostores > 1 ? `Há ${impostores} impostores na roda.` : "Há 1 impostor na roda."} Cada um fala uma palavra. Depois, 1 minuto de conversa.</p>

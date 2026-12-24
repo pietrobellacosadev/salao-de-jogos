@@ -82,15 +82,16 @@ function Rodada({ mesa, carta, proxima, aoFim }: { mesa: Mesa; carta: Carta; pro
       }
     >
       <div key={carta.palavra} className="entra flex min-h-0 flex-1 flex-col drop-shadow-xl">
-        <div className="destaca-cima flex min-h-0 flex-1 flex-col rounded-t-[28px] bg-white px-5 pt-4 pb-3">
+        <div className="destaca-cima flex min-h-0 flex-5 flex-col rounded-t-[28px] bg-white px-5 pt-3 pb-2">
           <p className="text-center text-cinza">Sua palavra é</p>
-          <Palavra className="mt-1 min-h-0 flex-1">{carta.palavra}</Palavra>
+          <Palavra className="min-h-0 flex-1">{carta.palavra}</Palavra>
         </div>
-        <div className="destaca-baixo -mt-px rounded-b-[28px] border-t-2 border-dashed border-linha bg-white px-5 pt-4 pb-5">
-          <p className="titulo text-center">Não pode falar</p>
-          <ul className="mt-2.5 grid gap-1.5">
+        {/* As proibidas dividem a altura que têm, e a letra acompanha: em celular baixo a palavra não some. */}
+        <div className="destaca-baixo @container-[size] -mt-px flex min-h-0 flex-7 flex-col rounded-b-[28px] border-t-2 border-dashed border-linha bg-white px-5 pt-3 pb-4">
+          <p className="titulo text-center text-[min(1.25rem,10cqh)]">Não pode falar</p>
+          <ul className="mt-[2cqh] grid min-h-0 flex-1 auto-rows-fr gap-[1.5cqh] text-[min(1.375rem,9cqh)] leading-none">
             {carta.proibidas.map((p) => (
-              <li key={p} className="flex items-center gap-3 rounded-xl bg-laranja/10 px-4 py-2 text-lg font-semibold"><span aria-hidden className="h-1 w-5 shrink-0 -rotate-12 rounded bg-laranja" />{p}</li>
+              <li key={p} className="flex items-center gap-3 rounded-xl bg-laranja/10 px-4 font-semibold"><span aria-hidden className="h-1 w-5 shrink-0 -rotate-12 rounded bg-laranja" />{p}</li>
             ))}
           </ul>
         </div>

@@ -35,14 +35,14 @@ const umToque = (e: MouseEvent) => {
 export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: ReactNode; pe?: ReactNode; fixa?: boolean; children: ReactNode }) {
   useTelaAcesa();
   return (
-    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} onPointerDownCapture={umToque} className={`mx-auto flex max-w-lg flex-col px-4 ${fixa ? "h-dvh min-h-[540px]" : "min-h-dvh"}`}>
+    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} onPointerDownCapture={umToque} className={`mx-auto flex max-w-lg flex-col overflow-x-clip px-4 ${fixa ? "h-dvh min-h-[480px]" : "min-h-dvh"}`}>
       <img data-glisse-backdrop="" src={`/fundos/${jogo}.svg`} alt="" className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover" style={{ viewTransitionName: jogo }} />
-      <header className="flex items-center justify-between gap-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+      <header className="flex items-center justify-between gap-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
         <Button icon={<Icone nome="casa" />} aria-label="Voltar ao salão" onClick={() => (location.hash = "/")} />
         {topo}
       </header>
       <main className="flex min-h-0 flex-1 flex-col gap-4">{children}</main>
-      <footer className="sticky bottom-0 flex gap-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{pe}</footer>
+      <footer className="sticky bottom-0 flex gap-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">{pe}</footer>
     </div>
   );
 }

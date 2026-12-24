@@ -2,7 +2,7 @@ import { Glass } from "glisse";
 import { type Jogo, JOGOS, Palavra } from "./pecas.tsx";
 
 export const Inicio = () => (
-  <main className="mx-auto flex h-dvh min-h-[540px] max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+  <main className="mx-auto flex h-dvh min-h-[480px] max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
     <h1><Palavra className="h-[21dvh] text-azul">Salão de Jogos</Palavra></h1>
     <nav aria-label="Jogos" className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3">
       {(Object.keys(JOGOS) as Jogo[]).map((id) => (

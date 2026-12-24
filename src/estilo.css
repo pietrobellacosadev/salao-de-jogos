@@ -33,7 +33,6 @@
 [data-glisse-refraction="off"] { --lg-glass: rgb(6 32 46 / 0.07); --lg-glass-active: rgb(6 32 46 / 0.13); --lg-field-glass: rgb(6 32 46 / 0.07); }
 
 @layer base {
-  html { overflow-x: clip; } /* a carta entra pelo lado */
   body { @apply font-sans text-tinta bg-white text-[17px] antialiased; }
   h1, h2 { @apply text-balance; }
   a, button, input, label { @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta; }
@@ -46,7 +45,7 @@
 }
 
 /* Branco sobre laranja só se lê em letra grande e grossa. */
-:root .acao { --lg-control-size: 64px; --lg-control-font: 20px; font-weight: 700; }
+:root .acao { --lg-control-size: clamp(52px, 8.5dvh, 64px); --lg-control-font: 20px; font-weight: 700; }
 :root .acao:disabled { opacity: 1; filter: grayscale(1); } /* transparente, deixaria ler o que passa por trás */
 
 /* A carta do Não Pode é destacável: dois pedaços com meia-lua recortada onde se encontram. */

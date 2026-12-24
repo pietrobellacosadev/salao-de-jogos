@@ -1,5 +1,5 @@
 import { Button, Glass, Sheet } from "glisse";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Final, Intervalo, Nomes, usePartida } from "../equipes.tsx";
 import { ligaSom, useBaralho, usePersistido } from "../ganchos.ts";
 import { Acao, Espera, Icone, Minuto, Palavra, Regras, Tela } from "../pecas.tsx";
@@ -61,23 +61,12 @@ export function Perfil() {
       }
       pe={<Acao icon={<Icone nome="passar" />} onClick={() => setPerguntando(true)}>Próxima carta</Acao>}
     >
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-white shadow-papel">
-        <header className="border-b-2 border-dashed border-linha px-5 pt-4 pb-3">
-          <p className="text-center text-cinza">{CATEGORIAS[carta.categoria]}</p>
-          <Palavra className="h-20">{carta.resposta}</Palavra>
-          <p className="mt-2 flex justify-between gap-3" aria-live="polite"><span className="shrink-0"><strong>{usadas.length}</strong> de 20 dicas</span><span className="truncate">Vez de <strong>{palpite.nome}</strong></span></p>
+      <section className="-mx-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-white shadow-papel">
+        <header className="border-b-2 border-dashed border-linha px-4 pt-2 pb-1">
+          <p className="flex justify-between gap-3 text-[15px] leading-tight" aria-live="polite"><span className="shrink-0">{CATEGORIAS[carta.categoria]}, <strong>{usadas.length}</strong> de 20 dicas</span><span className="truncate">Vez de <strong>{palpite.nome}</strong></span></p>
+          <Palavra className="h-[clamp(2.5rem,7dvh,5rem)]">{carta.resposta}</Palavra>
         </header>
-        <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-2">
-          {carta.dicas.map((dica, i) => (
-            <li key={i}>
-              <label className="flex cursor-pointer items-start gap-3 px-5 py-2.5 leading-snug has-checked:text-cinza has-focus-visible:bg-linha/50">
-                <input type="checkbox" className="peer sr-only" checked={usadas.includes(i)} onChange={() => setUsadas((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]))} />
-                <span className="font-cartaz grid size-9 shrink-0 place-items-center rounded-full border-2 border-azul font-extrabold peer-checked:bg-azul peer-checked:text-white [&>svg]:size-5">{usadas.includes(i) ? <Icone nome="certo" /> : i + 1}</span>
-                <span className="pt-1.5">{dica}</span>
-              </label>
-            </li>
-          ))}
-        </ol>
+        <Dicas dicas={carta.dicas} usadas={usadas} aoMarcar={(i) => setUsadas((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]))} />
       </section>
       <Sheet open={perguntando} onOpenChange={setPerguntando} title="Quem acertou?">
         <p className="mb-4 text-center">A carta vale <strong>{vale}</strong> {vale === 1 ? "ponto" : "pontos"}.</p>
@@ -90,5 +79,41 @@ export function Perfil() {
         </div>
       </Sheet>
     </Tela>
+  );
+}
+
+/** As 20 dicas inteiras na tela, sem rolar, na maior letra que couber. A próxima a ler fica maior que as outras: é a que se lê e se toca. */
+function Dicas({ dicas, usadas, aoMarcar }: { dicas: string[]; usadas: number[]; aoMarcar: (i: number) => void }) {
+  const lista = useRef<HTMLOListElement>(null);
+  const proxima = dicas.findIndex((_, i) => !usadas.includes(i));
+  useLayoutEffect(() => {
+    const ol = lista.current!;
+    const ajusta = () => {
+      let [cabe, estoura] = [6, 20];
+      while (estoura - cabe > 0.2) {
+        const letra = (cabe + estoura) / 2;
+        ol.style.fontSize = `${letra}px`;
+        if (ol.scrollHeight > ol.clientHeight) estoura = letra;
+        else cabe = letra;
+      }
+      ol.style.fontSize = `${cabe}px`;
+    };
+    ajusta();
+    const olha = new ResizeObserver(ajusta);
+    olha.observe(ol);
+    return () => olha.disconnect();
+  }, [dicas, proxima]);
+  return (
+    <ol ref={lista} className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-1.5 leading-[1.15]">
+      {dicas.map((dica, i) => (
+        <li key={i}>
+          <label className={`flex cursor-pointer items-center gap-[0.5em] rounded-xl px-1.5 py-[0.1em] has-checked:text-cinza has-focus-visible:bg-linha/50 ${i === proxima ? "bg-azul/12 py-[0.3em] text-[max(1rem,1.3em)] font-semibold" : ""}`}>
+            <input type="checkbox" className="peer sr-only" checked={usadas.includes(i)} onChange={() => aoMarcar(i)} />
+            <span className="font-cartaz grid size-[2em] shrink-0 place-items-center rounded-full border border-azul text-[0.8em] font-extrabold peer-checked:bg-azul peer-checked:text-white [&>svg]:size-[1.4em]">{usadas.includes(i) ? <Icone nome="certo" /> : i + 1}</span>
+            <span>{dica}</span>
+          </label>
+        </li>
+      ))}
+    </ol>
   );
 }
