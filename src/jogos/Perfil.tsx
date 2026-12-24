@@ -104,7 +104,7 @@ function Dicas({ dicas, usadas, aoMarcar }: { dicas: string[]; usadas: number[];
     return () => olha.disconnect();
   }, [dicas, proxima]);
   return (
-    <ol ref={lista} className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-1.5 leading-[1.15]">
+    <ol ref={lista} className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-1.5 leading-[1.15]">
       {dicas.map((dica, i) => (
         <li key={i}>
           <label className={`flex cursor-pointer items-center gap-[0.5em] rounded-xl px-1.5 py-[0.1em] has-checked:text-cinza has-focus-visible:bg-linha/50 ${i === proxima ? "bg-azul/12 py-[0.3em] text-[max(1rem,1.3em)] font-semibold" : ""}`}>
