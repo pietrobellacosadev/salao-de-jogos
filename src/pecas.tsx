@@ -25,13 +25,16 @@ export const JOGOS = {
 export type Jogo = keyof typeof JOGOS;
 
 let ultimoToque = 0;
+let foiNoX = false;
 /** Dois toques seguidos acertariam também o botão que aparece no mesmo lugar: contariam duas cartas ou duas dicas, e "Parar" viraria "Encerrar". */
 addEventListener("click", (e) => {
   const alvo = (e.target as Element).closest("a, button, label");
-  const seguido = e.timeStamp - ultimoToque < 400;
+  // No × das listas, toques seguidos tiram um nome cada. Só o "Adicionar", que sobe para o lugar da última linha, espera.
+  const noX = !!alvo?.matches("[data-seguidos]");
+  const seguido = e.timeStamp - ultimoToque < 400 && !(noX && foiNoX);
   if (alvo && seguido) (e.stopPropagation(), e.preventDefault());
-  // Não armam a espera: o +, o − e o × das listas (toques seguidos são para mais de um), a carta do Impostor (quem solta já pode passar) e o botão que o Enter do teclado aciona.
-  if (seguido || alvo?.matches("a, button:not([role=group] *, [data-seguidos], .touch-none, [type=submit])")) ultimoToque = Math.max(ultimoToque, e.timeStamp);
+  // Não armam a espera: o + e o − (toques seguidos são para mais de um), a carta do Impostor (quem solta já pode passar) e o botão que o Enter do teclado aciona.
+  if (seguido || alvo?.matches("a, button:not([role=group] *, .touch-none, [type=submit])")) (ultimoToque = Math.max(ultimoToque, e.timeStamp), foiNoX = noX);
 }, true);
 /** Quem ia tocar em "Acertou" bem na hora do alarme acertaria o botão que entra no lugar, e começaria a vez da outra equipe. */
 export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
