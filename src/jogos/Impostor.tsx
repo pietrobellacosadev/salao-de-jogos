@@ -8,7 +8,7 @@ type Carta = { palavra: string; dicas: string[] };
 type Minha = Carta & { vezes: number }; // quantas rodadas já usaram esta palavra
 const FONTES = { misturar: "Todas", minhas: "Minhas", sorteio: "Do jogo" };
 type Fonte = keyof typeof FONTES;
-type Rodada = { palavra: string; dica?: string; impostores: string[]; comeca: number; vez: number; revelada?: boolean };
+type Rodada = { palavra: string; dica?: string; impostores: string[]; comeca?: number; vez: number; revelada?: boolean };
 
 export function Impostor() {
   const baralho = useBaralho<Carta>("impostor");
@@ -96,7 +96,7 @@ export function Impostor() {
         </Papel>
       </Tela>
     );
-  return <Sorteio nomes={pessoas.map((p) => p.nome)} comeca={rodada.comeca} impostores={culpados.length} topo={cancelar} aoRevelar={() => muda({ revelada: true })} />;
+  return <Sorteio nomes={pessoas.map((p) => p.nome)} comeca={rodada.comeca ?? 0} impostores={culpados.length} topo={cancelar} aoRevelar={() => muda({ revelada: true })} />;
 }
 
 /** Todos já viram a carta: a roda de nomes gira, vai perdendo força e para em quem começa a falar. */
@@ -150,7 +150,7 @@ function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { no
         <Palavra className="mt-1 h-20 largo:h-[35dvh]">{nome}</Palavra>
       </div>
       <button
-        type="button" aria-label={vendo ? undefined : "Segure a carta para ver"} className="flex min-h-0 flex-1 touch-none flex-col justify-center rounded-[28px] bg-white p-4 text-center shadow-papel select-none [-webkit-touch-callout:none]"
+        type="button" aria-live="polite" aria-label={vendo ? undefined : "Segure a carta para ver"} className="flex min-h-0 flex-1 touch-none flex-col justify-center rounded-[28px] bg-white p-4 text-center shadow-papel select-none [-webkit-touch-callout:none]"
         onPointerDown={mostra} onKeyDown={(e) => [" ", "Enter"].includes(e.key) && mostra()} onContextMenu={(e) => e.preventDefault()}
       >
         {vendo ? (

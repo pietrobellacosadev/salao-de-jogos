@@ -108,7 +108,8 @@ export function Perfil() {
         <Dicas dicas={carta.dicas} usadas={usadas} aoMarcar={(i) => setUsadas((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]))} />
       </section>
       <Sheet open={perguntando} onOpenChange={setPerguntando} title="Quem acertou?">
-        <div data-glisse-refraction="off" className="grid grid-cols-1 gap-3">
+        {/* no-drag: senão um toque que escorrega 3 px arrasta a folha em vez de valer no botão */}
+        <div data-glisse-refraction="off" data-lg-no-drag className="grid grid-cols-1 gap-3">
           <div className="mb-1 flex items-center gap-4">
             <p className="min-w-0 flex-1 leading-tight">Dicas usadas<small className="block truncate text-[15px] text-cinza">+{dadas} para {leitora.nome}</small></p>
             <strong className="font-cartaz text-3xl font-black tabular-nums">{dadas}</strong>

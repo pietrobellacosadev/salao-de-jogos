@@ -5,7 +5,12 @@ const BARALHOS = ["nao-pode", "perfil", "impostor", "quem-sou-eu/esporte", "quem
 addEventListener("install", (e) => {
   skipWaiting();
   const tudo = [...ARQUIVOS, ...BARALHOS.map((b) => `/api/${b}?semente=1`)];
-  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(tudo.map((t) => new Request(t, { cache: "reload" })))));
+  e.waitUntil(caches.open(VERSAO).then(async (c) => {
+    await c.addAll(tudo.map((t) => new Request(t, { cache: "reload" })));
+    // Durante uma publicação, a página pode vir da versão velha e o resto da nova, e o salão abriria em branco. Recusada aqui, a instalação se repete na próxima visita.
+    const pagina = await (await c.match("/")).text();
+    if (!ARQUIVOS.every((a) => !a.startsWith("/assets/index-") || pagina.includes(a))) throw new Error("versões misturadas");
+  }));
 });
 addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((nomes) => Promise.all(nomes.filter((n) => n !== VERSAO).map((n) => caches.delete(n)))).then(() => clients.claim()));
@@ -14,17 +19,20 @@ addEventListener("activate", (e) => {
 // A página pede o código com o cabeçalho Origin, e a cópia foi guardada sem ele: sem o ignoreVary, o cache recusaria a própria cópia.
 const guardado = (pedido, ignoreSearch) => caches.match(pedido, { ignoreSearch, ignoreVary: true });
 
-// As cartas vêm da rede. Sem ela, ou com ela lenta, valem as guardadas: o baralho em uso ou, na falta dele, outro do mesmo jogo.
+const daRede = async (pedido) => {
+  const r = await fetch(pedido, { cache: "reload", signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw r.status;
+  return new Response(await r.blob(), r);
+};
+// O baralho em uso não muda, então vale o guardado, sem esperar a rede. Um baralho novo vem dela. Sem rede, ou com ela lenta, outro do mesmo jogo fica
+// no lugar dele, e fica de vez: senão a carta trocaria no meio da partida quando a internet voltasse.
 const cartas = async (pedido) => {
-  try {
-    const r = await fetch(pedido, { signal: AbortSignal.timeout(5000) });
-    if (!r.ok) throw r.status;
-    const resposta = new Response(await r.blob(), r);
-    (await caches.open(VERSAO)).put(pedido, resposta.clone());
-    return resposta;
-  } catch {
-    return (await guardado(pedido, false)) ?? (await guardado(pedido, true)) ?? Response.error();
-  }
+  const meu = await guardado(pedido, false);
+  if (meu) return meu;
+  const resposta = await daRede(pedido).catch(() => guardado(pedido, true));
+  if (!resposta) return Response.error();
+  (await caches.open(VERSAO)).put(pedido, resposta.clone());
+  return resposta;
 };
 addEventListener("fetch", (e) => {
   const { origin, pathname } = new URL(e.request.url);

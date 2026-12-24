@@ -1,5 +1,5 @@
 import { Button, type ButtonProps, Glass, Spinner } from "glisse";
-import { type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { alarme, useCronometro } from "./ganchos.ts";
 
 const TRACOS = {
@@ -26,20 +26,21 @@ export type Jogo = keyof typeof JOGOS;
 
 let ultimoToque = 0;
 /** Dois toques seguidos acertariam também o botão que aparece no mesmo lugar: contariam duas cartas ou duas dicas, e "Parar" viraria "Encerrar". */
-const umToque = (e: MouseEvent) => {
-  const botao = (e.target as Element).closest("button");
+addEventListener("click", (e) => {
+  const alvo = (e.target as Element).closest("a, button, label");
   const seguido = e.timeStamp - ultimoToque < 400;
-  if (botao && seguido) e.stopPropagation();
-  // Só estes armam a espera: no + e no − do placar, toques seguidos são para somar mais de um. [aria-current] são as dicas do Perfil.
-  if (seguido || botao?.matches(".acao, header button, [aria-current]")) ultimoToque = e.timeStamp;
-};
+  if (alvo && seguido) (e.stopPropagation(), e.preventDefault());
+  // Não armam a espera: o + e o − (toques seguidos são para somar mais de um) e a carta do Impostor (quem solta já pode passar).
+  if (seguido || alvo?.matches("a, button:not([role=group] *, .touch-none)")) ultimoToque = Math.max(ultimoToque, e.timeStamp);
+}, true);
 /** Quem ia tocar em "Acertou" bem na hora do alarme acertaria o botão que entra no lugar, e começaria a vez da outra equipe. */
 export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
 
 /** A moldura de um jogo: o fundo dele, a volta para o salão, o nome (ou o `topo` da vez) e, no pé, os botões. Na tela larga cada filho vira uma coluna. `fixa` prende tudo na altura da tela. */
 export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: ReactNode; pe?: ReactNode; fixa?: boolean; children: ReactNode }) {
+  useLayoutEffect(() => void scrollTo(0, 0), []); // senão a tela nova abre rolada até onde a anterior estava
   return (
-    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} className={`flex flex-col overflow-x-clip px-[max(1rem,50%-21rem)] largo:px-[max(1rem,50%-32rem,env(safe-area-inset-left),env(safe-area-inset-right))] ${fixa ? "h-dvh min-h-[480px] largo:min-h-[300px]" : "min-h-dvh"}`}>
+    <div data-chao={JOGOS[jogo].chao} className={`flex flex-col overflow-x-clip px-[max(1rem,50%-21rem)] largo:px-[max(1rem,50%-32rem,env(safe-area-inset-left),env(safe-area-inset-right))] ${fixa ? "h-dvh min-h-[480px] largo:min-h-[300px]" : "min-h-dvh"}`}>
       <meta name="theme-color" content={JOGOS[jogo].chao === "azul" ? "#0085ce" : "#ff4d20"} />{/* a barra do alto do celular, da cor do jogo */}
       <img data-glisse-backdrop="" src={`/fundos/${jogo}.svg`} alt="" className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover" style={{ viewTransitionName: jogo }} />
       <header className="flex items-center justify-between gap-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
@@ -160,7 +161,7 @@ export function Palavra({ children: texto, className = "" }: { children: string;
     <span ref={caixa} className={`font-cartaz relative grid content-center overflow-hidden contain-size text-center pt-[0.1em] leading-[1.05] font-black whitespace-nowrap uppercase ${className}`} style={{ fontSize: arranjo.corpo }}>
       <span className="sr-only">{texto}</span>
       <span ref={regua} aria-hidden className="invisible absolute text-[100px]" />
-      {arranjo.linhas.map((l) => <span key={l.texto} aria-hidden style={{ fontStretch: `${l.estica}%` }}>{l.texto}</span>)}
+      {arranjo.linhas.map((l, i) => <span key={i} aria-hidden style={{ fontStretch: `${l.estica}%` }}>{l.texto}</span>)}
     </span>
   );
 }
