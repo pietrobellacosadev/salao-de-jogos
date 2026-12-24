@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anybody/wdth.css";
+
+/* Duas tintas sobre papel branco. `tinta` é o azul quase preto do texto; `acento` é a cor que contrasta com o fundo do jogo aberto. */
+@theme {
+  --color-azul: #0085ce;
+  --color-laranja: #ff4d20;
+  --color-tinta: #06202e;
+  --color-cinza: #4c626e;
+  --color-linha: #d5e0e6;
+  --color-acento: var(--acento);
+  --font-cartaz: "Anybody Variable", system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-papel: 0 10px 30px rgb(6 32 46 / 0.22);
+}
+
+:root {
+  --acento: var(--color-azul);
+  --lg-fill: var(--acento);
+  --lg-on: var(--color-azul);
+  --lg-foreground: var(--color-tinta);
+  --lg-placeholder: var(--color-cinza);
+  /* Tamanho de dedo em todos os controles: jogo de festa se joga com pressa. */
+  --lg-control-size: 48px;
+  --lg-control-font: 17px;
+  --lg-control-pad: 20px;
+  color-scheme: light;
+}
+/* Repetido aqui porque o Glisse lê a cor de preenchimento de quem está mais perto do botão. */
+[data-chao] { --lg-fill: var(--acento); }
+[data-chao="azul"] { --acento: var(--color-laranja); }
+/* Vidro sobre papel branco some: aqui ele ganha um tom. */
+[data-glisse-refraction="off"] { --lg-glass: rgb(6 32 46 / 0.07); --lg-glass-active: rgb(6 32 46 / 0.13); --lg-field-glass: rgb(6 32 46 / 0.07); }
+
+@layer base {
+  html { overflow-x: clip; } /* a carta entra pelo lado */
+  body { @apply font-sans text-tinta bg-white text-[17px] antialiased; }
+  h1, h2 { @apply text-balance; }
+  a, button, input, label { @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta; }
+  button:not(:disabled) { cursor: pointer; }
+  a, button, label { touch-action: manipulation; } /* no iPhone, dois toques seguidos dariam zoom */
+}
+
+@layer components {
+  .titulo { @apply font-cartaz text-xl font-extrabold; font-stretch: 110%; }
+}
+
+/* Branco sobre laranja só se lê em letra grande e grossa. */
+:root .acao { --lg-control-size: 64px; --lg-control-font: 20px; font-weight: 700; }
+
+/* A carta do Não Pode é destacável: dois pedaços com meia-lua recortada onde se encontram. */
+.destaca-cima { mask: radial-gradient(circle 11px at 0 100%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 96%, #000) right / 51% 100% no-repeat; }
+.destaca-baixo { mask: radial-gradient(circle 11px at 0 0, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 96%, #000) right / 51% 100% no-repeat; }
+
+/* Na testa o celular fica deitado. Com a rotação da tela travada a página continua em pé, e quem gira é o conteúdo: `--lado` diz qual borda está para cima. */
+.testa {
+  position: absolute; top: 50%; left: 50%; width: 100dvw; height: 100dvh; translate: -50% -50%;
+  /* A maior das margens é a do recorte da câmera, que nas duas posições fica numa ponta da palavra. */
+  padding: 4vmin max(4vmin, env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom), env(safe-area-inset-left));
+}
+@media (orientation: portrait) { .testa { width: 100dvh; height: 100dvw; rotate: calc(90deg * var(--lado)); } }
+
+.entra { animation: entra 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.05); }
+@keyframes entra { from { opacity: 0; transform: translateX(16%) rotate(5deg); } }
+
+/* A capa tocada cresce até virar o fundo do jogo. */
+::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+
+@media (prefers-reduced-motion: reduce) { .entra { animation: none; } }
