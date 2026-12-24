@@ -28,7 +28,9 @@ export function Impostor() {
     const usaMinha = comMinhas && (!baralho.carta || ajustes.fonte === "minhas" || (novas.length > 0 && Math.random() < 0.5));
     let carta: Carta;
     if (usaMinha) {
-      carta = novas[Math.floor(Math.random() * novas.length)] ?? minhas.reduce((a, b) => (b.saiu! < a.saiu! ? b : a));
+      // Já saíram todas: vale a metade que saiu há mais tempo. A mesma não vem em seguida, e a ordem muda a cada volta.
+      const daVez = novas.length ? novas : [...minhas].sort((a, b) => a.saiu! - b.saiu!).slice(0, Math.ceil(minhas.length / 2));
+      carta = daVez[Math.floor(Math.random() * daVez.length)];
     } else {
       carta = baralho.carta!;
       baralho.proxima();
