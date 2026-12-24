@@ -38,7 +38,7 @@ Todos recebem a mesma palavra, menos o impostor.
 
 - O celular passa de mão em mão, e a palavra só aparece com o dedo na carta.
 - Quando todos já viram, o jogo sorteia quem começa. Cada um fala uma palavra ligada à secreta, a turma vota e um botão revela o impostor.
-- Dá para mudar a ordem das pessoas, ter mais de um impostor, dar ou não uma dica a ele e cadastrar palavras e dicas próprias.
+- Dá para mudar a ordem das pessoas, ter mais de um impostor, dar ou não uma dica a ele e cadastrar palavras e dicas próprias. Junto com as do jogo, cada palavra própria sai uma vez por festa.
 - É o único sem cronômetro.
 
 <p>

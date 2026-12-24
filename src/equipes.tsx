@@ -60,7 +60,7 @@ export function Nomes({ titulo, padrao, minimo, lista, aoMudar }: { titulo: stri
               onValueChange={(nome) => aoMudar(lista.map((x) => (x.id === n.id ? { ...x, nome } : x)))} onKeyDown={(e) => enter(e, i)}
             />
             <button
-              type="button" aria-label={`Tirar ${nomes[i].nome}`} disabled={lista.length <= minimo} onClick={() => aoMudar(lista.filter((x) => x.id !== n.id))}
+              type="button" data-seguidos="" aria-label={`Tirar ${nomes[i].nome}`} disabled={lista.length <= minimo} onClick={() => aoMudar(lista.filter((x) => x.id !== n.id))}
               className="grid h-12 w-10 shrink-0 place-items-center rounded-full text-cinza disabled:opacity-25 [&>svg]:size-5"
             ><Icone nome="tirar" /></button>
           </li>

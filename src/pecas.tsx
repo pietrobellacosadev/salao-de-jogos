@@ -30,8 +30,8 @@ addEventListener("click", (e) => {
   const alvo = (e.target as Element).closest("a, button, label");
   const seguido = e.timeStamp - ultimoToque < 400;
   if (alvo && seguido) (e.stopPropagation(), e.preventDefault());
-  // Não armam a espera: o + e o − (toques seguidos são para somar mais de um), a carta do Impostor (quem solta já pode passar) e o botão que o Enter do teclado aciona.
-  if (seguido || alvo?.matches("a, button:not([role=group] *, .touch-none, [type=submit])")) ultimoToque = Math.max(ultimoToque, e.timeStamp);
+  // Não armam a espera: o +, o − e o × das listas (toques seguidos são para mais de um), a carta do Impostor (quem solta já pode passar) e o botão que o Enter do teclado aciona.
+  if (seguido || alvo?.matches("a, button:not([role=group] *, [data-seguidos], .touch-none, [type=submit])")) ultimoToque = Math.max(ultimoToque, e.timeStamp);
 }, true);
 /** Quem ia tocar em "Acertou" bem na hora do alarme acertaria o botão que entra no lugar, e começaria a vez da outra equipe. */
 export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
@@ -53,10 +53,13 @@ export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: Re
   );
 }
 
-/** O minuto da vez, com alarme no fim. `parado` espera em 1:00. */
+/** O minuto da vez, com alarme no fim. `parado` segura o tempo onde ele está. */
 export function Minuto({ parado, aoAcabar }: { parado?: boolean; aoAcabar?: () => void }) {
-  const conta = useCronometro(parado ? null : 60, () => (ignoraToques(), alarme(), aoAcabar?.()));
-  const restante = parado ? 60 : conta;
+  const [de, setDe] = useState(60);
+  const [antes, setAntes] = useState(parado);
+  const conta = useCronometro(parado ? null : de, () => (ignoraToques(), alarme(), aoAcabar?.()));
+  if (parado !== antes) (setAntes(parado), parado && setDe(conta));
+  const restante = parado ? de : conta;
   return (
     <Glass variant="regular" role="timer" className={`font-cartaz text-2xl font-black tabular-nums ${restante <= 10 ? "bg-white! text-laranja" : ""}`} style={{ borderRadius: 24, padding: "8px 22px" }}>
       {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
