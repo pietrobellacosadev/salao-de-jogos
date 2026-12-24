@@ -2,7 +2,7 @@
 
 <h1 align="center">Salão de Jogos</h1>
 
-<p align="center">Quatro jogos de festa para a turma toda, em um celular só.<br>Abre no navegador, instala como aplicativo e funciona sem internet.</p>
+<p align="center">Quatro jogos de festa para a turma toda, em um celular só.<br>Abre no navegador, instala como aplicativo e funciona sem internet.<br><b><a href="https://salao-de-jogos.pages.dev">Jogar em salao-de-jogos.pages.dev</a></b></p>
 
 <p align="center">
   <img src="docs/menu.webp" width="24%" alt="Menu com os quatro jogos">
@@ -62,7 +62,7 @@ Uma pessoa põe o celular deitado na testa e a equipe descreve o que está escri
 
 ## Instalar no celular
 
-1. Abra o endereço do site no celular.
+1. Abra https://salao-de-jogos.pages.dev no celular.
 2. No Android, pelo Chrome: menu ⋮ e **Adicionar à tela inicial** (ou **Instalar app**).
    No iPhone, pelo Safari: botão Compartilhar e **Adicionar à Tela de Início**.
 3. Abra pelo ícone uma vez ainda com internet. O celular guarda o site e um baralho de cada jogo, e daí em diante joga sem ela.
@@ -80,7 +80,7 @@ npm test         # cartas, API, modo sem internet e gesto de inclinar
 npm run build    # confere os tipos e compila em dist/
 ```
 
-Os celulares só entregam o sensor de movimento em página `https`: o gesto do Quem Sou Eu se testa no endereço publicado.
+Os celulares só entregam o sensor de movimento em página `https`: o gesto do Quem Sou Eu se testa no [endereço publicado](https://salao-de-jogos.pages.dev).
 
 ## Publicar na Cloudflare
 
@@ -88,7 +88,7 @@ Os celulares só entregam o sensor de movimento em página `https`: o gesto do Q
 npm run deploy
 ```
 
-Testa, compila e publica o site e a API juntos, em um Worker. Na primeira vez, pede para entrar na sua conta da Cloudflare. O endereço aparece no fim, terminado em `workers.dev`.
+Testa, compila e publica o site e a API juntos no Cloudflare Pages, em https://salao-de-jogos.pages.dev. Em um computador novo, pede antes para entrar na sua conta da Cloudflare. Cada celular baixa a versão nova sozinho ao abrir com internet, e passa a usá-la na abertura seguinte.
 
 ## Como é feito
 
@@ -97,7 +97,7 @@ Testa, compila e publica o site e a API juntos, em um Worker. Na primeira vez, p
 | Telas | React 19 e TypeScript 7 |
 | Estilo | Tailwind CSS 4 e os componentes do [Glisse](https://github.com/0kzh/glisse) |
 | Letra dos cartazes | [Anybody](https://fontsource.org/fonts/anybody), que estica até encher a largura |
-| API e hospedagem | Cloudflare Workers |
+| API e hospedagem | Cloudflare Pages |
 | Compilação | Vite 8 |
 
 ### Onde fica cada coisa
@@ -113,6 +113,7 @@ Testa, compila e publica o site e a API juntos, em um Worker. Na primeira vez, p
 | `src/sw.js` | O modo sem internet |
 | `worker/index.ts` | A API que embaralha as cartas |
 | `worker/cartas/` | As cartas |
+| `functions/api/` | A porta de entrada da API no Cloudflare Pages |
 | `public/` | Ícones, capas, fundos e o manifesto do aplicativo |
 | `test/` | Os testes e as regras que toda carta cumpre |
 

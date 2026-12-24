@@ -1,9 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  // Só para rodar no computador e compilar. Quem publica é o npm run deploy, no Cloudflare Pages, pela pasta functions.
   "name": "salao-de-jogos",
   "compatibility_date": "2026-12-01",
   "main": "./worker/index.ts",
-  "assets": { "run_worker_first": ["/api/*"] },
-  // Guarda os erros, sem registrar cada visita.
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+  "assets": { "run_worker_first": ["/api/*"] }
 }

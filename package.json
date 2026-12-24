@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "node --test \"test/*.test.ts\"",
-    "deploy": "npm test && npm run build && wrangler deploy"
+    "deploy": "npm test && npm run build && wrangler pages deploy dist/client --project-name salao-de-jogos --branch main"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",

@@ -10,7 +10,7 @@ const semInternet: Plugin = {
   apply: "build",
   applyToEnvironment: (ambiente) => ambiente.name === "client",
   generateBundle(_, pacote) {
-    const publicos = readdirSync("public", { recursive: true, encoding: "utf8" }).filter((f) => /\.\w+$/.test(f)).map((f) => f.replaceAll("\\", "/"));
+    const publicos = readdirSync("public", { recursive: true, encoding: "utf8" }).filter((f) => /\.\w+$/.test(f) && f !== "404.html").map((f) => f.replaceAll("\\", "/"));
     const arquivos = ["", ...publicos, ...Object.keys(pacote).filter((f) => f.startsWith("assets/"))].map((f) => `/${f}`);
     this.emitFile({ type: "asset", fileName: "sw.js", source: `const VERSAO = "${Date.now()}";\nconst ARQUIVOS = ${JSON.stringify(arquivos)};\n${readFileSync("src/sw.js", "utf8")}` });
   },
