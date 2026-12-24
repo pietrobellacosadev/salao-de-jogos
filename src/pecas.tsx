@@ -30,8 +30,8 @@ addEventListener("click", (e) => {
   const alvo = (e.target as Element).closest("a, button, label");
   const seguido = e.timeStamp - ultimoToque < 400;
   if (alvo && seguido) (e.stopPropagation(), e.preventDefault());
-  // Não armam a espera: o + e o − (toques seguidos são para somar mais de um) e a carta do Impostor (quem solta já pode passar).
-  if (seguido || alvo?.matches("a, button:not([role=group] *, .touch-none)")) ultimoToque = Math.max(ultimoToque, e.timeStamp);
+  // Não armam a espera: o + e o − (toques seguidos são para somar mais de um), a carta do Impostor (quem solta já pode passar) e o botão que o Enter do teclado aciona.
+  if (seguido || alvo?.matches("a, button:not([role=group] *, .touch-none, [type=submit])")) ultimoToque = Math.max(ultimoToque, e.timeStamp);
 }, true);
 /** Quem ia tocar em "Acertou" bem na hora do alarme acertaria o botão que entra no lugar, e começaria a vez da outra equipe. */
 export const ignoraToques = () => void (ultimoToque = performance.now() + 400);
