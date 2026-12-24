@@ -11,6 +11,8 @@ npm test         # confere as regras das cartas, o sorteio e a leitura da inclin
 npm run deploy   # testa, compila e publica na Cloudflare (pede login na primeira vez)
 ```
 
+O gesto do Quem Sou Eu usa o sensor de movimento, que os celulares só entregam em página `https`: teste no endereço publicado. No computador, e em celular sem sensor, aparecem botões no lugar.
+
 ## Onde fica cada coisa
 
 | | |
