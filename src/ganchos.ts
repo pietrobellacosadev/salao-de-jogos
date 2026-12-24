@@ -89,23 +89,30 @@ export function useTelaAcesa() {
 let audio: AudioContext | undefined;
 /** Chame dentro do toque que começa a rodada: o iPhone só libera o som a partir de um toque. */
 export function ligaSom() {
+  // Com a chave do silencioso ligada, o iPhone calaria o alarme.
+  const sessao = (navigator as { audioSession?: { type: string } }).audioSession;
+  if (sessao) sessao.type = "playback";
   audio ??= new AudioContext();
   void audio.resume();
 }
-/** Toca as notas (em hertz) em sequência e vibra, onde o aparelho deixa. */
-export function som(notas: number[]) {
+/** Toca as notas (em hertz) em sequência, com pausa onde for 0, e vibra onde o aparelho deixa. */
+export function som(notas: number[], forma: OscillatorType = "sine") {
   navigator.vibrate?.(notas.map(() => 90));
   notas.forEach((hz, i) => {
-    if (!audio) return;
+    if (!audio || !hz) return;
     const quando = audio.currentTime + i * 0.13;
     const nota = audio.createOscillator();
     const volume = audio.createGain();
+    nota.type = forma;
     nota.frequency.value = hz;
-    volume.gain.setValueAtTime(0.3, quando);
+    volume.gain.setValueAtTime(0.5, quando + 0.08);
     volume.gain.exponentialRampToValueAtTime(0.001, quando + 0.2);
     nota.connect(volume).connect(audio.destination);
     nota.start(quando);
     nota.stop(quando + 0.2);
   });
 }
-export const SOM = { acertou: [660, 990], pulou: [330], tempo: [440, 440, 220] };
+export const SOM = { acertou: [660, 990], pulou: [330] };
+const BIPES = [1046, 1046, 1046, 1046, 0, 0];
+/** Despertador, por mais de 2 segundos: precisa vencer a gritaria da turma. */
+export const alarme = () => som([...BIPES, ...BIPES, ...BIPES], "square");

@@ -1,8 +1,8 @@
 import { Button, Input, Switch } from "glisse";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { comNome, type Nome, Nomes, novoNome } from "../equipes.tsx";
-import { useBaralho, usePersistido } from "../ganchos.ts";
-import { Acao, Escolha, Espera, Icone, Palavra, Papel, Passos, Regras, Tela } from "../pecas.tsx";
+import { ligaSom, useBaralho, usePersistido } from "../ganchos.ts";
+import { Acao, Escolha, Espera, Icone, Minuto, Palavra, Papel, Passos, Regras, Tela } from "../pecas.tsx";
 
 type Carta = { palavra: string; dicas: string[] };
 type Minha = Carta & { vezes: number }; // quantas rodadas já usaram esta palavra
@@ -64,7 +64,7 @@ export function Impostor() {
             "O celular passa de mão em mão. Cada pessoa segura o botão para ver a própria carta.",
             "Todos recebem a mesma palavra, menos o impostor.",
             "Na ordem, cada um fala uma palavra ligada à secreta, sem entregar demais.",
-            "Conversem, votem em quem é o impostor e toquem em Revelar.",
+            "Depois, 1 minuto de conversa. Tocou o alarme: votem em quem é o impostor e toquem em Revelar.",
           ]}
         />
       </Tela>
@@ -88,14 +88,23 @@ export function Impostor() {
         </Papel>
       </Tela>
     );
+  return <Conversa pessoas={pessoas} impostores={culpados.length} cancelar={cancelar} aoRevelar={() => muda({ revelada: true })} />;
+}
+
+/** Todos já viram a carta. O minuto só corre quando a turma manda, depois que cada um falou a sua palavra. */
+function Conversa({ pessoas, impostores, cancelar, aoRevelar }: { pessoas: Nome[]; impostores: number; cancelar: ReactNode; aoRevelar: () => void }) {
+  const [fase, setFase] = useState<"palavras" | "conversa" | "voto">("palavras");
   return (
-    <Tela jogo="impostor" topo={cancelar} pe={<Acao icon={<Icone nome="olho" />} onClick={() => muda({ revelada: true })}>Revelar</Acao>}>
+    <Tela
+      jogo="impostor" topo={<><Minuto parado={fase === "palavras"} aoAcabar={() => setFase("voto")} />{cancelar}</>}
+      pe={fase === "palavras" ? <Acao onClick={() => (ligaSom(), setFase("conversa"))}>Começar a conversa</Acao> : <Acao icon={<Icone nome="olho" />} onClick={aoRevelar}>Revelar</Acao>}
+    >
       <Papel className="my-auto">
-        <h2 className="titulo">Falem nesta ordem</h2>
+        <h2 className="titulo" aria-live="polite">{{ palavras: "Falem nesta ordem", conversa: "Quem é o impostor?", voto: "Acabou o tempo: votem!" }[fase]}</h2>
         <ol className="mt-3 grid grid-cols-1 gap-2">
           {pessoas.map((p, i) => <li key={p.id} className="flex items-baseline gap-3 text-xl"><span className="font-cartaz w-7 text-right font-black text-azul">{i + 1}</span><span className="min-w-0 truncate">{p.nome}</span></li>)}
         </ol>
-        <p className="mt-4 text-cinza">{culpados.length > 1 ? `Há ${culpados.length} impostores na roda.` : "Há 1 impostor na roda."} Depois das palavras, conversem e votem.</p>
+        <p className="mt-4 text-cinza">{impostores > 1 ? `Há ${impostores} impostores na roda.` : "Há 1 impostor na roda."} Cada um fala uma palavra. Depois, 1 minuto de conversa.</p>
       </Papel>
     </Tela>
   );

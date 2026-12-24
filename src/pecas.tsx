@@ -1,6 +1,6 @@
-import { Button, type ButtonProps, Spinner, Stepper, type StepperProps } from "glisse";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { useTelaAcesa } from "./ganchos.ts";
+import { Button, type ButtonProps, Glass, Spinner, Stepper, type StepperProps } from "glisse";
+import { type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { alarme, useCronometro, useTelaAcesa } from "./ganchos.ts";
 
 const TRACOS = {
   casa: "M3.5 9.5 10 4l6.500 5.500V16.500H12v-4.500H8v4.500H3.500z",
@@ -23,11 +23,19 @@ export const JOGOS = {
 } as const;
 export type Jogo = keyof typeof JOGOS;
 
+let ultimoToque = 0;
+/** Dois toques seguidos acertariam também o botão grande que aparece no mesmo lugar: contariam duas cartas, ou revelariam o impostor. */
+const umToque = (e: MouseEvent) => {
+  if (!(e.target as Element).closest(".acao")) return;
+  if (e.timeStamp - ultimoToque < 400) e.stopPropagation();
+  ultimoToque = e.timeStamp;
+};
+
 /** A moldura de um jogo: o fundo dele, a volta para o salão e, no pé, os botões da vez. `fixa` prende tudo na altura da tela. */
 export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: ReactNode; pe?: ReactNode; fixa?: boolean; children: ReactNode }) {
   useTelaAcesa();
   return (
-    <div data-chao={JOGOS[jogo].chao} className={`mx-auto flex max-w-lg flex-col px-4 ${fixa ? "h-dvh min-h-[540px]" : "min-h-dvh"}`}>
+    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} className={`mx-auto flex max-w-lg flex-col px-4 ${fixa ? "h-dvh min-h-[540px]" : "min-h-dvh"}`}>
       <img data-glisse-backdrop="" src={`/fundos/${jogo}.svg`} alt="" className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover" style={{ viewTransitionName: jogo }} />
       <header className="flex items-center justify-between gap-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <Button icon={<Icone nome="casa" />} aria-label="Voltar ao salão" onClick={() => (location.hash = "/")} />
@@ -36,6 +44,17 @@ export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: Re
       <main className="flex min-h-0 flex-1 flex-col gap-4">{children}</main>
       <footer className="sticky bottom-0 flex gap-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{pe}</footer>
     </div>
+  );
+}
+
+/** O minuto da vez, o mesmo em todos os jogos, com alarme no fim. `parado` espera em 1:00. */
+export function Minuto({ parado, aoAcabar }: { parado?: boolean; aoAcabar?: () => void }) {
+  const conta = useCronometro(parado ? null : 60, () => (alarme(), aoAcabar?.()));
+  const restante = parado ? 60 : conta;
+  return (
+    <Glass variant="regular" role="timer" className={`font-cartaz text-2xl font-black tabular-nums ${restante <= 10 ? "bg-white! text-laranja" : ""}`} style={{ borderRadius: 24, padding: "8px 22px" }}>
+      {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
+    </Glass>
   );
 }
 

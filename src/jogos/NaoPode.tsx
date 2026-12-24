@@ -1,8 +1,8 @@
-import { Button, Glass, Switch } from "glisse";
-import { useRef, useState } from "react";
+import { Button } from "glisse";
+import { useState } from "react";
 import { Final, Intervalo, type Mesa, Nomes, usePartida } from "../equipes.tsx";
-import { ligaSom, SOM, som, useBaralho, useCronometro, usePersistido } from "../ganchos.ts";
-import { Acao, Espera, Icone, Palavra, Papel, Regras, Tela } from "../pecas.tsx";
+import { ligaSom, SOM, som, useBaralho } from "../ganchos.ts";
+import { Acao, Espera, Icone, Minuto, Palavra, Regras, Tela } from "../pecas.tsx";
 
 type Carta = { palavra: string; proibidas: string[] };
 type Contagem = { equipe: string; acertou: number; passou: number };
@@ -10,7 +10,6 @@ type Contagem = { equipe: string; acertou: number; passou: number };
 export function NaoPode() {
   const mesa = usePartida("nao-pode");
   const baralho = useBaralho<Carta>("nao-pode");
-  const [cronometro, setCronometro] = usePersistido("nao-pode:cronometro", () => true);
   const [jogando, setJogando] = useState(false);
   const [ultima, setUltima] = useState<Contagem>();
 
@@ -18,15 +17,13 @@ export function NaoPode() {
     return (
       <Tela jogo="nao-pode" pe={<Acao onClick={mesa.comecar}>Começar</Acao>}>
         <Nomes titulo="Equipes" padrao="Equipe" minimo={2} lista={mesa.lista} aoMudar={mesa.setLista} />
-        <Papel>
-          <label className="flex items-center justify-between gap-4">Cronômetro de 1 minuto <Switch checked={cronometro} onCheckedChange={setCronometro} /></label>
-        </Papel>
         <Regras
           itens={[
             "Quem segura o celular explica a palavra para a própria equipe, sem falar nenhuma das 5 proibidas.",
             "Não vale falar a palavra em outro idioma, no diminutivo, nem parte dela.",
             "Acertou: 1 ponto para a equipe.",
             "Passou a carta ou falou o que não podia: 1 ponto para o outro time.",
+            "A vez dura 1 minuto. Tocou o alarme, acabou.",
           ]}
         />
       </Tela>
@@ -43,7 +40,7 @@ export function NaoPode() {
   if (!baralho.carta) return <Tela jogo="nao-pode"><Espera {...baralho} /></Tela>;
   return (
     <Rodada
-      mesa={mesa} carta={baralho.carta} proxima={baralho.proxima} segundos={cronometro ? 60 : null}
+      mesa={mesa} carta={baralho.carta} proxima={baralho.proxima}
       aoFim={(contagem) => {
         baralho.proxima(); // a que ficou na mesa já foi vista
         setUltima(contagem);
@@ -54,16 +51,12 @@ export function NaoPode() {
   );
 }
 
-function Rodada({ mesa, carta, proxima, segundos, aoFim }: { mesa: Mesa; carta: Carta; proxima: () => void; segundos: number | null; aoFim: (c: Contagem) => void }) {
+function Rodada({ mesa, carta, proxima, aoFim }: { mesa: Mesa; carta: Carta; proxima: () => void; aoFim: (c: Contagem) => void }) {
   const [feitas, setFeitas] = useState({ acertou: 0, passou: 0 });
-  const trocou = useRef(0);
   const termina = () => aoFim({ equipe: mesa.daVez.nome, ...feitas });
-  const restante = useCronometro(segundos, () => (som(SOM.tempo), termina()));
   const outras = mesa.equipes.filter((e) => e.id !== mesa.daVez.id);
 
   const joga = (como: "acertou" | "passou") => {
-    if (performance.now() - trocou.current < 400) return; // dois toques seguidos contariam duas cartas
-    trocou.current = performance.now();
     som(como === "acertou" ? SOM.acertou : SOM.pulou);
     for (const e of como === "acertou" ? [mesa.daVez] : outras) mesa.soma(e.id, 1);
     setFeitas((f) => ({ ...f, [como]: f[como] + 1 }));
@@ -75,9 +68,7 @@ function Rodada({ mesa, carta, proxima, segundos, aoFim }: { mesa: Mesa; carta: 
       jogo="nao-pode" fixa
       topo={
         <>
-          <Glass variant="regular" role="timer" className={`font-cartaz text-2xl font-black tabular-nums ${segundos && restante <= 10 ? "bg-white! text-laranja" : ""}`} style={{ borderRadius: 24, padding: "8px 22px" }}>
-            {segundos ? `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, "0")}` : `${feitas.acertou} certas`}
-          </Glass>
+          <Minuto aoAcabar={termina} />
           <Button onClick={termina}>Parar</Button>
         </>
       }

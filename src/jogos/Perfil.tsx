@@ -1,8 +1,8 @@
 import { Button, Glass, Sheet } from "glisse";
 import { useState } from "react";
 import { Final, Intervalo, Nomes, usePartida } from "../equipes.tsx";
-import { useBaralho, usePersistido } from "../ganchos.ts";
-import { Acao, Espera, Icone, Palavra, Regras, Tela } from "../pecas.tsx";
+import { ligaSom, useBaralho, usePersistido } from "../ganchos.ts";
+import { Acao, Espera, Icone, Minuto, Palavra, Regras, Tela } from "../pecas.tsx";
 
 const CATEGORIAS = { digital: "Digital", pessoa: "Pessoa", lugar: "Lugar", ano: "Ano" };
 type Carta = { categoria: keyof typeof CATEGORIAS; resposta: string; dicas: string[] };
@@ -22,7 +22,8 @@ export function Perfil() {
         <Regras
           itens={[
             "Uma pessoa lê a carta e não responde. Só ela olha a tela. Troquem de leitor a cada carta.",
-            "As dicas vão da mais difícil para a mais fácil. Leia uma, marque, e a equipe da vez dá um palpite.",
+            "As dicas vão da mais difícil para a mais fácil. Leia uma e marque: a equipe da vez tem 1 minuto para o palpite.",
+            "Errou, ou tocou o alarme: a dica seguinte é da outra equipe.",
             "Acertar na primeira dica vale 20 pontos. Cada dica a mais tira 1.",
           ]}
         />
@@ -34,7 +35,7 @@ export function Perfil() {
     return (
       <Intervalo
         mesa={mesa} rotulo="A próxima carta é" destaque={CATEGORIAS[carta.categoria]} aviso={<>Passe o celular para quem vai ler. <strong>{mesa.daVez.nome}</strong> dá o primeiro palpite.</>}
-        botao="Abrir a carta" aoComecar={() => setAberta(true)}
+        botao="Abrir a carta" aoComecar={() => (ligaSom(), setAberta(true))}
       />
     );
 
@@ -52,7 +53,12 @@ export function Perfil() {
   return (
     <Tela
       jogo="perfil" fixa
-      topo={<Glass variant="regular" className="font-cartaz text-lg font-black" style={{ borderRadius: 24, padding: "10px 20px" }}>Vale {vale}</Glass>}
+      topo={
+        <>
+          <Minuto key={usadas.length} parado={!usadas.length || perguntando} />
+          <Glass variant="regular" className="font-cartaz text-lg font-black" style={{ borderRadius: 24, padding: "10px 20px" }}>Vale {vale}</Glass>
+        </>
+      }
       pe={<Acao icon={<Icone nome="passar" />} onClick={() => setPerguntando(true)}>Próxima carta</Acao>}
     >
       <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-white shadow-papel">

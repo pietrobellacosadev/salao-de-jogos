@@ -47,6 +47,7 @@
 
 /* Branco sobre laranja só se lê em letra grande e grossa. */
 :root .acao { --lg-control-size: 64px; --lg-control-font: 20px; font-weight: 700; }
+:root .acao:disabled { opacity: 1; filter: grayscale(1); } /* transparente, deixaria ler o que passa por trás */
 
 /* A carta do Não Pode é destacável: dois pedaços com meia-lua recortada onde se encontram. */
 .destaca-cima { mask: radial-gradient(circle 11px at 0 100%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 96%, #000) right / 51% 100% no-repeat; }
