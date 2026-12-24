@@ -17,7 +17,7 @@ export const Icone = ({ nome }: { nome: keyof typeof TRACOS }) => (
 );
 
 export const JOGOS = {
-  "nao-pode": { nome: "Não Pode", frase: "Explique sem falar as proibidas", chao: "laranja" },
+  "nao-pode": { nome: "Não Pode", frase: "Explique sem as proibidas", chao: "laranja" },
   perfil: { nome: "Perfil", frase: "20 dicas até a resposta", chao: "azul" },
   impostor: { nome: "Impostor", frase: "Alguém não sabe a palavra", chao: "azul" },
   "quem-sou-eu": { nome: "Quem Sou Eu", frase: "Celular na testa, 1 minuto", chao: "laranja" },
@@ -25,9 +25,9 @@ export const JOGOS = {
 export type Jogo = keyof typeof JOGOS;
 
 let ultimoToque = 0;
-/** Dois toques seguidos acertariam também o botão grande que aparece no mesmo lugar: contariam duas cartas, ou mostrariam a carta secreta da pessoa seguinte. */
+/** Dois toques seguidos acertariam também o que aparece no mesmo lugar: contariam duas cartas ou duas dicas, e "Parar" viraria "Encerrar". */
 const umToque = (e: MouseEvent) => {
-  if (!(e.target as Element).closest(".acao")) return;
+  if (!(e.target as Element).closest(".acao, header button, [aria-current]")) return; // [aria-current]: as dicas do Perfil
   if (e.timeStamp - ultimoToque < 400) e.stopPropagation();
   if (e.type === "click") ultimoToque = e.timeStamp;
 };

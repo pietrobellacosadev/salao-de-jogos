@@ -23,7 +23,8 @@ export function Impostor() {
   const pronto = !!baralho.carta || comMinhas; // sem internet, dá para jogar com as próprias
 
   const sorteia = () => {
-    const usaMinha = comMinhas && (!baralho.carta || ajustes.fonte === "minhas" || Math.random() < 0.5);
+    // Misturadas, cada palavra da turma sai uma vez só: quando ela volta, todos já desconfiam da resposta.
+    const usaMinha = comMinhas && (!baralho.carta || ajustes.fonte === "minhas" || (minhas.some((m) => !m.vezes) && Math.random() < 0.5));
     let carta: Carta;
     if (usaMinha) {
       const menos = Math.min(...minhas.map((m) => m.vezes));
@@ -160,7 +161,7 @@ function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { no
           </>
         ) : (
           <span className="grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-[url(/capas/verso.svg)] bg-cover bg-center">
-            <span className="titulo rounded-full bg-laranja px-6 py-3 text-white ring-10 ring-azul">Segure para ver</span>
+            <span className="titulo rounded-full bg-laranja px-5 py-3 whitespace-nowrap text-white ring-10 ring-azul">Segure para ver</span>
           </span>
         )}
       </button>
@@ -184,8 +185,15 @@ function MinhasPalavras({ minhas, aoMudar, fonte, aoMudarFonte }: { minhas: Minh
     <Papel>
       <h2 className="titulo">Minhas palavras</h2>
       <form onSubmit={salva} className="mt-3 grid grid-cols-1 gap-2">
-        <Input className="w-full!" aria-label="Palavra" placeholder="Palavra" maxLength={30} value={palavra} onValueChange={setPalavra} autoComplete="off" />
-        <Input className="w-full!" aria-label="Dicas para o impostor, separadas por vírgula" placeholder="Dicas, separadas por vírgula" value={dicas} onValueChange={setDicas} autoComplete="off" />
+        <Input
+          className="w-full!" aria-label="Palavra" placeholder="Palavra" maxLength={30} value={palavra} onValueChange={setPalavra} autoComplete="off" enterKeyHint="next"
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault(); // enviaria a palavra ainda sem as dicas
+            e.currentTarget.form!.querySelectorAll("input")[1].focus();
+          }}
+        />
+        <Input className="w-full!" aria-label="Dicas para o impostor, separadas por vírgula" placeholder="Dicas, separadas por vírgula" value={dicas} onValueChange={setDicas} autoComplete="off" enterKeyHint="done" />
         <Button type="submit" icon={<Icone nome="mais" />} disabled={!palavra.trim()}>Adicionar palavra</Button>
       </form>
       {minhas.length > 0 && (

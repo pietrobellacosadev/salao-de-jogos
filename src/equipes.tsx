@@ -32,7 +32,8 @@ export function Nomes({ titulo, padrao, minimo, lista, aoMudar }: { titulo: stri
   };
   const enter = (e: KeyboardEvent, i: number) => {
     if (e.key !== "Enter") return;
-    if (i === lista.length - 1) adiciona();
+    // No último, só fecha o teclado: criar outro campo aqui poria no jogo uma equipe que não existe.
+    if (i === lista.length - 1) (e.target as HTMLElement).blur();
     else campos.current?.querySelectorAll("input")[i + 1]?.focus();
   };
   return (
@@ -55,7 +56,7 @@ export function Nomes({ titulo, padrao, minimo, lista, aoMudar }: { titulo: stri
               }}
             ><Icone nome="alca" /></button>
             <Input
-              className="min-w-0 flex-1" aria-label={`${padrao} ${i + 1}`} placeholder={`${padrao} ${i + 1}`} maxLength={18} value={n.nome} enterKeyHint="next" autoComplete="off"
+              className="min-w-0 flex-1" aria-label={`${padrao} ${i + 1}`} placeholder={`${padrao} ${i + 1}`} maxLength={18} value={n.nome} enterKeyHint={i === lista.length - 1 ? "done" : "next"} autoComplete="off"
               onValueChange={(nome) => aoMudar(lista.map((x) => (x.id === n.id ? { ...x, nome } : x)))} onKeyDown={(e) => enter(e, i)}
             />
             <button
@@ -73,22 +74,23 @@ export function Nomes({ titulo, padrao, minimo, lista, aoMudar }: { titulo: stri
 // As duas primeiras são as cores do salão, porque quase sempre são duas equipes.
 const CORES = ["#0085ce", "#ff4d20", "#06202e", "#7fc4e8", "#ffb19c", "#8a9aa3"];
 
-type Partida = { pontos: Record<string, number>; vez: number; acabou?: boolean };
+type Partida = { lista: Nome[]; pontos: Record<string, number>; vez: number; acabou?: boolean };
 
-/** As equipes valem para os três jogos; os pontos e a vez são de cada um. */
+/** A lista de equipes vale para os três jogos, mas cada partida fica com as que começaram nela: mudar os nomes em um jogo não mexe na partida aberta em outro. */
 export function usePartida(jogo: Jogo) {
   const [lista, setLista] = usePersistido<Nome[]>("equipes", () => [novoNome(), novoNome()]);
   const [partida, setPartida] = usePersistido<Partida | null>(`partida:${jogo}`, () => null);
-  const equipes = comNome(lista, "Equipe").map((e, i) => ({ ...e, cor: CORES[i % CORES.length], pontos: partida?.pontos[e.id] ?? 0 }));
+  const equipes = comNome(partida?.lista ?? lista, "Equipe").map((e, i) => ({ ...e, cor: CORES[i % CORES.length], pontos: partida?.pontos[e.id] ?? 0 }));
   const muda = (f: (p: Partida) => Partial<Partida>) => setPartida((p) => p && { ...p, ...f(p) });
   return {
     jogo, lista, setLista, partida, equipes,
     vez: partida?.vez ?? 0,
     daVez: equipes[(partida?.vez ?? 0) % equipes.length],
-    comecar: () => setPartida({ pontos: {}, vez: 0 }),
+    comecar: () => setPartida({ lista, pontos: {}, vez: 0 }),
+    volta: (p: Partida) => setPartida(p),
     soma: (id: string, n: number) => muda((p) => ({ pontos: { ...p.pontos, [id]: Math.max(0, (p.pontos[id] ?? 0) + n) } })),
     /** Para a equipe seguinte, ou para a que for dita. */
-    passaVez: (para?: string) => muda((p) => ({ vez: para ? lista.findIndex((n) => n.id === para) : p.vez + 1 })),
+    passaVez: (para?: string) => muda((p) => ({ vez: para ? equipes.findIndex((e) => e.id === para) : p.vez + 1 })),
     acaba: (acabou: boolean) => muda(() => ({ acabou })),
     zera: () => setPartida(null),
   };
@@ -96,9 +98,9 @@ export function usePartida(jogo: Jogo) {
 export type Mesa = ReturnType<typeof usePartida>;
 
 /** O placar, com os botões de corrigir: no calor da partida alguém toca no lugar errado. */
-export const Placar = ({ mesa, ordenado }: { mesa: Mesa; ordenado?: boolean }) => (
+export const Placar = ({ mesa }: { mesa: Mesa }) => (
   <ul className="grid grid-cols-1 gap-2.5">
-    {(ordenado ? mesa.equipes.toSorted((a, b) => b.pontos - a.pontos) : mesa.equipes).map((e) => (
+    {mesa.equipes.map((e) => (
       <li key={e.id} className="flex items-center gap-3">
         <span className="size-4 shrink-0 rounded-full" style={{ background: e.cor }} />
         <span className="min-w-0 flex-1 truncate">{e.nome}</span>
@@ -141,7 +143,7 @@ export function Final({ mesa }: { mesa: Mesa }) {
         <p className="text-xl">{venceram.length > 1 ? "Empate entre" : "Venceu"}</p>
         {venceram.map((e) => <Palavra key={e.id} className="mt-1 max-h-64 min-h-16 flex-1 text-acento">{e.nome}</Palavra>)}
       </Papel>
-      <Papel className="largo:my-auto"><Placar mesa={mesa} ordenado /></Papel>
+      <Papel className="largo:my-auto"><Placar mesa={mesa} /></Papel>
     </Tela>
   );
 }

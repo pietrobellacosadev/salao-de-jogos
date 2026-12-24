@@ -17,11 +17,9 @@ export function usePersistido<T>(chave: string, inicial: () => T) {
   return [valor, setValor] as const;
 }
 
-const novaMarca = () => ({ semente: Math.floor(Math.random() * 2 ** 31), pos: 0 });
-
 /** As cartas da API, uma por vez. A semente e a posição ficam no aparelho: nenhuma carta volta até o baralho acabar, nem em outro dia. */
 export function useBaralho<T>(nome: string) {
-  const [{ semente, pos }, setMarca] = usePersistido(`baralho:${nome}`, novaMarca);
+  const [{ semente, pos }, setMarca] = usePersistido(`baralho:${nome}`, () => ({ semente: Math.floor(Math.random() * 2 ** 31), pos: 0 }));
   const [cartas, setCartas] = useState<T[]>();
   const [erro, setErro] = useState(false);
   const [tentativa, setTentativa] = useState(0);
@@ -37,7 +35,9 @@ export function useBaralho<T>(nome: string) {
   return {
     carta: cartas?.[pos % cartas.length],
     erro,
-    proxima: () => setMarca((m) => (cartas && m.pos + 1 >= cartas.length ? novaMarca() : { ...m, pos: m.pos + 1 })),
+    // No fim, dá a volta no mesmo baralho: cada carta só repete depois de todas as outras.
+    proxima: () => setMarca((m) => ({ ...m, pos: m.pos + 1 })),
+    anterior: () => setMarca((m) => ({ ...m, pos: m.pos - 1 })),
     tentarDeNovo: () => setTentativa((n) => n + 1),
   };
 }

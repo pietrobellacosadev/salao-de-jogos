@@ -7,7 +7,7 @@ import { Acao, Espera, Icone, Minuto, Palavra, Passos, Regras, Tela } from "../p
 const CATEGORIAS = { digital: "Digital", pessoa: "Pessoa", lugar: "Lugar", ano: "Ano" };
 const TOTAL = 20; // pontos da carta, um por dica: os das usadas são de quem leu, os das que sobraram são de quem acertou
 type Carta = { categoria: keyof typeof CATEGORIAS; resposta: string; dicas: string[] };
-type Fechada = { leu: string; acertou?: string; dadas: number };
+type Fechada = { leu: string; acertou?: string; dadas: number; desfaz: () => void };
 
 export function Perfil() {
   const mesa = usePartida("perfil");
@@ -21,7 +21,18 @@ export function Perfil() {
 
   if (!mesa.partida)
     return (
-      <Tela jogo="perfil" pe={<Acao onClick={() => (setUltima(undefined), mesa.comecar())}>Começar</Acao>}>
+      <Tela
+        jogo="perfil"
+        pe={
+          <Acao
+            onClick={() => {
+              if (usadas.length) (setUsadas([]), baralho.proxima()); // a carta largada pela metade na partida anterior
+              setUltima(undefined);
+              mesa.comecar();
+            }}
+          >Começar</Acao>
+        }
+      >
         <Nomes titulo="Equipes" padrao="Equipe" minimo={2} lista={mesa.lista} aoMudar={mesa.setLista} />
         <Regras
           itens={[
@@ -45,16 +56,32 @@ export function Perfil() {
   if (!aberta)
     return (
       <Intervalo
-        mesa={mesa} rotulo="Quem lê a carta é" destaque={leitora.nome} aviso={<>Categoria: <strong>{CATEGORIAS[carta.categoria]}</strong>. O primeiro palpite é de <strong>{palpite.nome}</strong>.</>}
-        resumo={ultima && <>{ultima.acertou ? <><strong>{ultima.acertou}</strong> acertou: +{TOTAL - ultima.dadas}</> : "Ninguém acertou"}. <strong>{ultima.leu}</strong> leu: +{ultima.dadas}.</>}
-        botao="Abrir a carta" aoComecar={() => (ligaSom(), setAberta(true))}
+        mesa={mesa} rotulo="Quem lê a carta é" destaque={leitora.nome} aviso={<>Categoria: <strong>{CATEGORIAS[carta.categoria]}</strong>. O palpite é de <strong>{palpite.nome}</strong>.</>}
+        resumo={
+          ultima && (
+            <div className="flex items-center gap-3">
+              <p className="min-w-0 flex-1">{ultima.acertou ? <><strong>{ultima.acertou}</strong> acertou: +{TOTAL - ultima.dadas}</> : "Ninguém acertou"}. <strong>{ultima.leu}</strong> leu: +{ultima.dadas}.</p>
+              <Button onClick={ultima.desfaz}>Desfazer</Button>
+            </div>
+          )
+        }
+        botao={usadas.length ? "Voltar à carta" : "Abrir a carta"} aoComecar={() => (ligaSom(), setAberta(true))}
       />
     );
 
   const fecha = (certa?: (typeof adivinham)[number]) => {
     if (certa) mesa.soma(certa.id, TOTAL - dadas);
     mesa.soma(leitora.id, dadas);
-    setUltima({ leu: leitora.nome, acertou: certa?.nome, dadas });
+    setUltima({
+      leu: leitora.nome, acertou: certa?.nome, dadas,
+      desfaz: () => {
+        mesa.volta(mesa.partida!);
+        setUsadas(usadas);
+        baralho.anterior();
+        setUltima(undefined);
+        setAberta(true);
+      },
+    });
     setPerguntando(false);
     setAberta(false);
     setUsadas([]);
@@ -87,7 +114,9 @@ export function Perfil() {
             <strong className="font-cartaz text-3xl font-black tabular-nums">{dadas}</strong>
             <Passos titulo="Dicas usadas" min={0} max={TOTAL} valor={dadas} aoMudar={setDadas} />
           </div>
-          {adivinham.map((e) => <Acao key={e.id} onClick={() => fecha(e)}><span className="truncate">{e.nome}</span> +{TOTAL - dadas}</Acao>)}
+          <div className="grid grid-cols-1 gap-3 largo:grid-cols-2">
+            {adivinham.map((e) => <Acao key={e.id} onClick={() => fecha(e)}><span className="truncate">{e.nome}</span> +{TOTAL - dadas}</Acao>)}
+          </div>
           <div className="flex gap-3">
             <Button className="acao flex-1" onClick={() => setPerguntando(false)}>Voltar</Button>
             <Button className="acao flex-1" onClick={() => fecha()}>Ninguém</Button>

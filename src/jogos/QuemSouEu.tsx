@@ -1,5 +1,6 @@
 import { Button } from "glisse";
 import { useEffect, useEffectEvent, useState } from "react";
+import { flushSync } from "react-dom";
 import { Final, Intervalo, type Mesa, Nomes, usePartida } from "../equipes.tsx";
 import { alarme, ligaSom, SOM, som, useBaralho, useCronometro, usePersistido } from "../ganchos.ts";
 import { type Gesto, leitor, teto } from "../inclinacao.ts";
@@ -37,7 +38,7 @@ export function QuemSouEu() {
   if (jogando)
     return (
       <Rodada
-        mesa={mesa} tema={tema}
+        mesa={mesa} tema={tema} aoCancelar={() => setJogando(false)}
         aoFim={(jogadas) => {
           setUltima(jogadas);
           setJogando(false);
@@ -74,7 +75,7 @@ export function QuemSouEu() {
   );
 }
 
-function Rodada({ mesa, tema, aoFim }: { mesa: Mesa; tema: Tema; aoFim: (jogadas: Jogada[]) => void }) {
+function Rodada({ mesa, tema, aoCancelar, aoFim }: { mesa: Mesa; tema: Tema; aoCancelar: () => void; aoFim: (jogadas: Jogada[]) => void }) {
   const baralho = useBaralho<string>(`quem-sou-eu/${tema}`);
   const [valendo, setValendo] = useState(false);
   const [jogadas, setJogadas] = useState<Jogada[]>([]);
@@ -86,7 +87,7 @@ function Rodada({ mesa, tema, aoFim }: { mesa: Mesa; tema: Tema; aoFim: (jogadas
   const restante = useCronometro(valendo ? 60 : null, () => {
     ignoraToques();
     alarme();
-    if (!gesto) baralho.proxima(); // a que ficou na tela já foi vista
+    if (!gesto) flushSync(baralho.proxima); // a que ficou na tela já foi vista. Na hora, porque o fim fecha a rodada antes de a posição ser guardada
     aoFim(jogadas);
   });
 
@@ -141,6 +142,7 @@ function Rodada({ mesa, tema, aoFim }: { mesa: Mesa; tema: Tema; aoFim: (jogadas
           <>
             <p className="text-center text-[7vmin] font-bold">Celular deitado na testa, tela para a equipe</p>
             <Palavra className="min-h-0 flex-1 text-azul">{String(contagem)}</Palavra>
+            <Button className="self-center" onClick={aoCancelar}>Cancelar</Button>
           </>
         )}
       </div>
