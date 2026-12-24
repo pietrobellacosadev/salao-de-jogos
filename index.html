@@ -7,7 +7,10 @@
     <meta name="description" content="Não Pode, Perfil, Impostor e Quem Sou Eu: quatro jogos para a turma toda, em um celular só." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // No iPhone com iOS 16.4 a 18.3, o aplicativo instalado deixa a tela apagar no meio da rodada (webkit.org/b/254545). Sem o manifesto, o ícone abre no Safari, onde ela fica acesa.
+      if (!/OS (16|17|18_[0-3])\D/.test(navigator.userAgent)) document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "/manifest.webmanifest" }));
+    </script>
   </head>
   <body>
     <div id="app"></div>

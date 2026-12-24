@@ -75,14 +75,11 @@ export function Impostor() {
 
   const muda = (r: Partial<Rodada>) => setRodada({ ...rodada, ...r });
   const cancelar = <Button onClick={() => setRodada(null)}>Cancelar</Button>;
-  const passa = () => {
-    // Só conta como usada depois que alguém viu: antes disso a rodada ainda pode ser cancelada.
-    if (!rodada.vez) setMinhas(minhas.map((m) => (m.palavra === rodada.palavra ? { ...m, saiu: Date.now() } : m)));
-    muda({ vez: rodada.vez + 1 });
-  };
+  // Só conta como usada quando alguém vê a carta: antes disso a rodada ainda pode ser cancelada.
+  const saiu = () => setMinhas(minhas.map((m) => (m.palavra === rodada.palavra ? { ...m, saiu: Date.now() } : m)));
   const pessoa = pessoas[rodada.vez];
   if (pessoa)
-    return <CartaSecreta key={pessoa.id} nome={pessoa.nome} seguinte={pessoas[rodada.vez + 1]?.nome} impostor={rodada.impostores.includes(pessoa.id)} rodada={rodada} topo={cancelar} aoPassar={passa} />;
+    return <CartaSecreta key={pessoa.id} nome={pessoa.nome} seguinte={pessoas[rodada.vez + 1]?.nome} impostor={rodada.impostores.includes(pessoa.id)} rodada={rodada} topo={cancelar} aoVer={saiu} aoPassar={() => muda({ vez: rodada.vez + 1 })} />;
 
   const culpados = pessoas.filter((p) => rodada.impostores.includes(p.id));
   if (rodada.revelada)
@@ -127,10 +124,10 @@ function Sorteio({ nomes, comeca, impostores, topo, aoRevelar }: { nomes: string
 }
 
 /** A palavra só aparece com o dedo na carta. A do impostor é igual às outras de longe: mesma cor e mesmo arranjo, para ninguém descobrir de relance. */
-function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { nome: string; seguinte?: string; impostor: boolean; rodada: Rodada; topo: ReactNode; aoPassar: () => void }) {
+function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoVer, aoPassar }: { nome: string; seguinte?: string; impostor: boolean; rodada: Rodada; topo: ReactNode; aoVer: () => void; aoPassar: () => void }) {
   const [vendo, setVendo] = useState(false);
   const [viu, setViu] = useState(false);
-  const mostra = () => (setVendo(true), setViu(true));
+  const mostra = () => (setVendo(true), setViu(true), aoVer());
   useEffect(() => {
     if (!vendo) return;
     const esconde = () => setVendo(false);

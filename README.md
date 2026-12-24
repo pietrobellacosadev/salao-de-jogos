@@ -67,7 +67,7 @@ Uma pessoa põe o celular deitado na testa e a equipe descreve o que está escri
    No iPhone, pelo Safari: botão Compartilhar e **Adicionar à Tela de Início**.
 3. Abra pelo ícone uma vez ainda com internet. O celular guarda o site e um baralho de cada jogo, e daí em diante joga sem ela.
 
-Precisa de iPhone com iOS 16.4 ou mais novo, ou Android com Chrome 111 ou mais novo.
+Precisa de iPhone com iOS 16.4 ou mais novo, ou Android com Chrome 111 ou mais novo. No iPhone com iOS 16.4 a 18.3 o ícone abre no Safari, de propósito: instalado como aplicativo, uma falha da Apple deixaria a tela apagar no meio da rodada. Em troca, nesses aparelhos o Safari apaga nomes, palavras próprias e o modo sem internet depois de 7 dias sem uso.
 
 ## Rodar no computador
 
