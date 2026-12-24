@@ -41,6 +41,8 @@
 [data-chao="azul"] { --acento: var(--color-laranja); --chao: var(--color-azul); }
 /* Com "Aumentar contraste" ligado, o Glisse cobre todo vidro com um véu branco, e o texto do botão cheio sumiria. */
 .lg-button[data-variant="filled"] { --lg-glass: transparent; }
+/* A folha que sobe do pé é papel: em vidro, o botão laranja de trás mancharia as perguntas. */
+.lg-sheet { --lg-glass: rgb(255 255 255 / 0.97); }
 /* Vidro sobre papel branco some: aqui ele ganha um tom. */
 [data-glisse-refraction="off"] { --lg-glass: rgb(6 32 46 / 0.07); --lg-field-glass: rgb(6 32 46 / 0.07); --lg-field-glass-active: rgb(6 32 46 / 0.13); }
 

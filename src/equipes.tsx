@@ -87,7 +87,8 @@ export function usePartida(jogo: Jogo) {
     daVez: equipes[(partida?.vez ?? 0) % equipes.length],
     comecar: () => setPartida({ pontos: {}, vez: 0 }),
     soma: (id: string, n: number) => muda((p) => ({ pontos: { ...p.pontos, [id]: Math.max(0, (p.pontos[id] ?? 0) + n) } })),
-    passaVez: () => muda((p) => ({ vez: p.vez + 1 })),
+    /** Para a equipe seguinte, ou para a que for dita. */
+    passaVez: (para?: string) => muda((p) => ({ vez: para ? lista.findIndex((n) => n.id === para) : p.vez + 1 })),
     acaba: (acabou: boolean) => muda(() => ({ acabou })),
     zera: () => setPartida(null),
   };
