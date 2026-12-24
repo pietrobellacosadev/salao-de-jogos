@@ -8,21 +8,25 @@ export const teto = (beta: number, gamma: number) => ({
 
 export type Gesto = "acertou" | "pulou";
 
-// Em graus. A folga entre os dois impede que a mão tremendo conte duas vezes, e os 35 aceitam a testa um pouco inclinada para trás.
+// Em graus. A folga entre os dois impede que a mão tremendo conte duas vezes.
 const VIROU = 50;
 const VOLTOU = 35;
 
 /** Tela para o teto, acertou; para o chão, pulou. Vale um gesto por vez, e o próximo só depois de o celular voltar para a testa ("voltou"). */
 export function leitor() {
   let naTesta = false; // na mão, antes de ir para a testa, a tela está virada para cima
+  let pico = 0; // até onde foi o último gesto
   return (beta: number, gamma: number): Gesto | "voltou" | undefined => {
     const graus = Math.asin(teto(beta, gamma).z) / RAD;
-    if (!naTesta && Math.abs(graus) < VOLTOU) {
+    if (pico) pico = Math.max(pico, Math.abs(graus));
+    // Com a cabeça encostada no sofá a testa nem chega aos 35: depois de um gesto inteiro, basta voltar quase até lá.
+    if (!naTesta && Math.abs(graus) < Math.max(VOLTOU, Math.min(45, pico - 25))) {
       naTesta = true;
       return "voltou";
     }
     if (naTesta && Math.abs(graus) > VIROU) {
       naTesta = false;
+      pico = Math.abs(graus);
       return graus > 0 ? "acertou" : "pulou";
     }
   };

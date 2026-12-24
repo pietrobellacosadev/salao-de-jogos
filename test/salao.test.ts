@@ -47,6 +47,8 @@ test("inclinar o celular conta uma vez por gesto", () => {
   assert.deepEqual(le([0, 88], [0, 20], [0, 88], [180, -80], [180, -20]), ["voltou", "acertou", "voltou", "pulou"]);
   // Mão tremendo em volta do limite não conta de novo.
   assert.deepEqual(le([0, -90], [0, -39], [0, -42], [0, -38], [0, -43]), ["voltou", "acertou"]);
+  // Cabeça encostada no sofá, com a testa 40 graus para trás: continua contando.
+  assert.deepEqual(le([0, -88], [0, -10], [0, -50], [0, -10], [0, -50], [180, 10]), ["voltou", "acertou", "voltou", "acertou", "voltou", "pulou"]);
   // Direita da tela para o teto, e esquerda.
   assert.ok(teto(0, -90).x > 0.99 && teto(0, 90).x < -0.99);
   // O ângulo salta de -90 para 90 quando a tela passa a olhar para o chão, e o lado de cima não pode trocar.

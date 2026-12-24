@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./estilo.css";
+import { useTelaAcesa } from "./ganchos.ts";
 import { Inicio } from "./Inicio.tsx";
 import { Impostor } from "./jogos/Impostor.tsx";
 import { NaoPode } from "./jogos/NaoPode.tsx";
@@ -23,7 +24,9 @@ function App() {
     addEventListener("hashchange", muda);
     return () => removeEventListener("hashchange", muda);
   }, []);
-  const Pagina = Object.hasOwn(TELAS, atual) ? TELAS[atual as Jogo] : Inicio;
+  const emJogo = Object.hasOwn(TELAS, atual);
+  useTelaAcesa(emJogo);
+  const Pagina = emJogo ? TELAS[atual as Jogo] : Inicio;
   return <Pagina />;
 }
 

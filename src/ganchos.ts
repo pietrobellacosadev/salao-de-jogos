@@ -68,22 +68,25 @@ export function useCronometro(segundos: number | null, aoAcabar: () => void) {
 }
 
 /** Sem isto a tela apaga no meio da rodada: na testa, ou enquanto a turma pensa, ninguém toca nela. */
-export function useTelaAcesa() {
+export function useTelaAcesa(acesa: boolean) {
   useEffect(() => {
+    if (!acesa) return;
     let trava: WakeLockSentinel | undefined;
     let saiu = false;
     const pede = () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || (trava && !trava.released)) return;
       navigator.wakeLock?.request("screen").then((t) => void (saiu ? t.release() : (trava = t)), () => {}); // bateria fraca recusa: a tela apaga como sempre
     };
     pede();
     document.addEventListener("visibilitychange", pede); // trocar de aplicativo solta a trava
+    addEventListener("click", pede); // o iOS 16 só aceita o pedido logo depois de um toque
     return () => {
       saiu = true;
       document.removeEventListener("visibilitychange", pede);
+      removeEventListener("click", pede);
       trava?.release();
     };
-  }, []);
+  }, [acesa]);
 }
 
 let audio: AudioContext | undefined;
