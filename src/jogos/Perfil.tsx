@@ -23,7 +23,7 @@ export function Perfil() {
           itens={[
             "Uma pessoa lê a carta e não responde. Só ela olha a tela. Troquem de leitor a cada carta.",
             "As dicas vão da mais difícil para a mais fácil. Leia uma e marque: a equipe da vez tem 1 minuto para o palpite.",
-            "Errou, ou tocou o alarme: a dica seguinte é da outra equipe.",
+            "Errou, ou tocou o alarme: a vez passa para a equipe seguinte.",
             "Acertar na primeira dica vale 20 pontos. Cada dica a mais tira 1.",
           ]}
         />

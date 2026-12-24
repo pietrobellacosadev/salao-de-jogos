@@ -105,6 +105,7 @@ export function som(notas: number[], forma: OscillatorType = "sine") {
     const volume = audio.createGain();
     nota.type = forma;
     nota.frequency.value = hz;
+    volume.gain.value = 0.5;
     volume.gain.setValueAtTime(0.5, quando + 0.08);
     volume.gain.exponentialRampToValueAtTime(0.001, quando + 0.2);
     nota.connect(volume).connect(audio.destination);

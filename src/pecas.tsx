@@ -24,18 +24,18 @@ export const JOGOS = {
 export type Jogo = keyof typeof JOGOS;
 
 let ultimoToque = 0;
-/** Dois toques seguidos acertariam também o botão grande que aparece no mesmo lugar: contariam duas cartas, ou revelariam o impostor. */
+/** Dois toques seguidos acertariam também o botão grande que aparece no mesmo lugar: contariam duas cartas, ou mostrariam a carta secreta da pessoa seguinte. */
 const umToque = (e: MouseEvent) => {
   if (!(e.target as Element).closest(".acao")) return;
   if (e.timeStamp - ultimoToque < 400) e.stopPropagation();
-  ultimoToque = e.timeStamp;
+  if (e.type === "click") ultimoToque = e.timeStamp;
 };
 
 /** A moldura de um jogo: o fundo dele, a volta para o salão e, no pé, os botões da vez. `fixa` prende tudo na altura da tela. */
 export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: ReactNode; pe?: ReactNode; fixa?: boolean; children: ReactNode }) {
   useTelaAcesa();
   return (
-    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} className={`mx-auto flex max-w-lg flex-col px-4 ${fixa ? "h-dvh min-h-[540px]" : "min-h-dvh"}`}>
+    <div data-chao={JOGOS[jogo].chao} onClickCapture={umToque} onPointerDownCapture={umToque} className={`mx-auto flex max-w-lg flex-col px-4 ${fixa ? "h-dvh min-h-[540px]" : "min-h-dvh"}`}>
       <img data-glisse-backdrop="" src={`/fundos/${jogo}.svg`} alt="" className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover" style={{ viewTransitionName: jogo }} />
       <header className="flex items-center justify-between gap-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <Button icon={<Icone nome="casa" />} aria-label="Voltar ao salão" onClick={() => (location.hash = "/")} />
