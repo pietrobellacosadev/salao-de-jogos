@@ -20,7 +20,7 @@ export function QuemSouEu() {
 
   if (!mesa.partida)
     return (
-      <Tela jogo="quem-sou-eu" pe={<Acao onClick={mesa.comecar}>Começar</Acao>}>
+      <Tela jogo="quem-sou-eu" pe={<Acao onClick={() => (setUltima(undefined), mesa.comecar())}>Começar</Acao>}>
         <Nomes titulo="Equipes" padrao="Equipe" minimo={2} lista={mesa.lista} aoMudar={mesa.setLista} />
         <Regras
           itens={[

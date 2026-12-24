@@ -15,7 +15,7 @@ export function NaoPode() {
 
   if (!mesa.partida)
     return (
-      <Tela jogo="nao-pode" pe={<Acao onClick={mesa.comecar}>Começar</Acao>}>
+      <Tela jogo="nao-pode" pe={<Acao onClick={() => (setUltima(undefined), mesa.comecar())}>Começar</Acao>}>
         <Nomes titulo="Equipes" padrao="Equipe" minimo={2} lista={mesa.lista} aoMudar={mesa.setLista} />
         <Regras
           itens={[
@@ -86,9 +86,9 @@ function Rodada({ mesa, carta, proxima, aoFim }: { mesa: Mesa; carta: Carta; pro
           <p className="text-center text-cinza">Sua palavra é</p>
           <Palavra className="min-h-0 flex-1">{carta.palavra}</Palavra>
         </div>
-        {/* As proibidas dividem a altura que têm, e a letra acompanha: em celular baixo a palavra não some. Na tela larga são blocos, e o rótulo ocupa o primeiro. */}
+        {/* As proibidas dividem a altura que têm, e a letra acompanha a altura e a mais comprida delas, para caber em uma linha. Com o celular deitado são blocos, e o rótulo ocupa o primeiro. */}
         <div className="destaca-baixo @container-[size] -mt-px min-h-0 flex-7 rounded-b-[28px] border-t-2 border-dashed border-linha bg-white px-5 pt-3 pb-4 largo:flex-4">
-          <div className="grid size-full grid-rows-[auto_repeat(5,1fr)] gap-[1.5cqh] text-[min(1.375rem,9cqh)] leading-none largo:grid-cols-3 largo:grid-rows-2 largo:gap-[4cqh] largo:text-[min(1.75rem,17cqh)]">
+          <div style={{ "--letras": Math.max(...carta.proibidas.map((p) => p.length)) } as React.CSSProperties} className="grid size-full grid-rows-[auto_repeat(5,1fr)] gap-[1.5cqh] text-[min(1.375rem,9cqh,(100cqw-4rem)/(var(--letras)*0.7))] leading-none largo:grid-cols-3 largo:grid-rows-2 largo:gap-[4cqh] largo:text-[min(1.75rem,17cqh)]">
             <p className="titulo pb-[0.5cqh] text-center text-[min(1.25rem,10cqh)] largo:self-center largo:text-[1em]">Não pode falar</p>
             <ul className="contents">
               {carta.proibidas.map((p) => (
