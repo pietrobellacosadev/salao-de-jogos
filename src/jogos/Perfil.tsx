@@ -1,10 +1,10 @@
 import { Button, Glass, Sheet } from "glisse";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Final, Intervalo, Nomes, usePartida } from "../equipes.tsx";
-import { ligaSom, useBaralho, usePersistido } from "../ganchos.ts";
-import { Acao, Espera, Icone, Minuto, Palavra, Passos, Regras, Tela } from "../pecas.tsx";
+import { useBaralho, usePersistido } from "../ganchos.ts";
+import { Acao, Espera, Icone, Palavra, Passos, Regras, Tela } from "../pecas.tsx";
 
-const CATEGORIAS = { digital: "Digital", pessoa: "Pessoa", lugar: "Lugar", ano: "Ano" };
+const CATEGORIAS = { digital: "Digital", pessoa: "Pessoa", lugar: "Lugar", ano: "Ano", coisa: "Coisa" };
 const TOTAL = 20; // pontos da carta, um por dica: os das usadas são de quem leu, os das que sobraram são de quem acertou
 type Carta = { categoria: keyof typeof CATEGORIAS; resposta: string; dicas: string[] };
 type Fechada = { leu: string; acertou?: string; dadas: number; desfaz: () => void };
@@ -37,9 +37,9 @@ export function Perfil() {
         <Regras
           itens={[
             "Uma equipe lê a carta e as outras adivinham. Só quem lê olha a tela.",
-            "As dicas vão da mais difícil para a mais fácil. Leia a que está grande e toque nela: a equipe da vez tem 1 minuto para o palpite.",
+            "As dicas vêm embaralhadas: a fácil pode sair primeiro. Leia a que está grande e toque nela: a equipe da vez dá um palpite, sem limite de tempo.",
             "Para reler uma dica, ou escolher outra pelo número, toque nela: a letra aumenta.",
-            "Errou, ou tocou o alarme: leia mais uma dica, agora para a equipe seguinte.",
+            "Errou, ou desistiu: leia mais uma dica, agora para a equipe seguinte.",
             "A carta vale 20 pontos: 1 por dica usada para quem leu, 1 por dica que sobrou para quem acertou.",
             "Quem acertou lê a próxima carta. Se ninguém acertar, lê a equipe seguinte.",
           ]}
@@ -65,7 +65,7 @@ export function Perfil() {
             </div>
           )
         }
-        botao={usadas.length ? "Voltar à carta" : "Abrir a carta"} aoComecar={() => (ligaSom(), setAberta(true))}
+        botao={usadas.length ? "Voltar à carta" : "Abrir a carta"} aoComecar={() => setAberta(true)}
       />
     );
 
@@ -91,12 +91,7 @@ export function Perfil() {
   return (
     <Tela
       jogo="perfil" fixa
-      topo={
-        <>
-          <Minuto key={usadas.length} parado={!usadas.length || perguntando} />
-          <Glass variant="regular" className="font-cartaz text-lg font-black" style={{ borderRadius: 24, padding: "10px 20px" }}>Vale {TOTAL - Math.max(1, usadas.length)}</Glass>
-        </>
-      }
+      topo={<Glass variant="regular" className="font-cartaz text-lg font-black" style={{ borderRadius: 24, padding: "10px 20px" }}>Vale {TOTAL - Math.max(1, usadas.length)}</Glass>}
       pe={<Acao icon={<Icone nome="passar" />} onClick={() => (setDadas(usadas.length), setPerguntando(true))}>Próxima carta</Acao>}
     >
       <section className="flex min-h-0 max-sm:-mx-2 flex-1 flex-col overflow-hidden rounded-[28px] bg-white shadow-papel">

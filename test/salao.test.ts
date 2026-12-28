@@ -27,9 +27,14 @@ test("cada semente dá uma ordem, sempre a mesma, com todas as cartas uma vez s�
   }
 });
 
-test("o Perfil dá uma carta de cada categoria por vez", async () => {
-  const ordem = (await cartas("perfil?semente=5")).map((c) => c.categoria);
-  for (let i = 0; i < ordem.length; i += 4) assert.equal(new Set(ordem.slice(i, i + 4)).size, 4, `carta ${i}`);
+test("o Perfil embaralha as dicas de cada carta, sem perder nenhuma", async () => {
+  const lugar: number[] = []; // onde caiu a dica mais fácil, a última do arquivo
+  for (const carta of await cartas("perfil?semente=5")) {
+    const { dicas } = perfil.find((c) => c.resposta === carta.resposta)!;
+    assert.deepEqual(carta.dicas.toSorted(), dicas.toSorted(), carta.resposta);
+    lugar.push(carta.dicas.indexOf(dicas[19]));
+  }
+  assert.equal(new Set(lugar).size, 20);
 });
 
 test("pedido errado não derruba a API", () => {

@@ -56,13 +56,9 @@ export function Tela({ jogo, topo, pe, fixa, children }: { jogo: Jogo; topo?: Re
   );
 }
 
-/** O minuto da vez, com alarme no fim. `parado` segura o tempo onde ele está. */
-export function Minuto({ parado, aoAcabar }: { parado?: boolean; aoAcabar?: () => void }) {
-  const [de, setDe] = useState(60);
-  const [antes, setAntes] = useState(parado);
-  const conta = useCronometro(parado ? null : de, () => (ignoraToques(), alarme(), aoAcabar?.()));
-  if (parado !== antes) (setAntes(parado), parado && setDe(conta));
-  const restante = parado ? de : conta;
+/** O minuto da vez, com alarme no fim. */
+export function Minuto({ aoAcabar }: { aoAcabar: () => void }) {
+  const restante = useCronometro(60, () => (ignoraToques(), alarme(), aoAcabar()));
   return (
     <Glass variant="regular" role="timer" className={`font-cartaz text-2xl font-black tabular-nums ${restante <= 10 ? "bg-white! text-laranja" : ""}`} style={{ borderRadius: 24, padding: "8px 22px" }}>
       {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
