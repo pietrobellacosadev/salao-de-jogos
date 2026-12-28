@@ -23,9 +23,10 @@ Explique a palavra para a sua equipe sem falar nenhuma das 5 proibidas.
 
 ### Perfil
 
-Vinte dicas, da mais difícil para a mais fácil, até alguém descobrir a resposta. As cartas são de quatro categorias: Digital, Pessoa, Lugar e Ano.
+Até vinte dicas para descobrir a resposta. As cartas são de cinco categorias: Digital, Pessoa, Lugar, Ano e Coisa.
 
-- Uma equipe lê a carta e as outras adivinham, com 1 minuto por dica.
+- Uma equipe lê a carta e as outras adivinham, sem limite de tempo.
+- A ordem das cartas e das dicas é sorteada: a dica mais fácil pode ser a primeira ou a última.
 - A carta vale 20 pontos. Quem leu ganha 1 por dica usada, e quem acertou ganha 1 por dica que sobrou: com 6 dicas usadas, são 6 para quem leu e 14 para quem acertou.
 - Quem acertou lê a próxima carta. Se ninguém acertar, quem leu fica com os pontos das dicas usadas e a equipe seguinte lê.
 - Antes de fechar a carta dá para corrigir quantas dicas foram usadas. Depois, dá para desfazer.
@@ -39,7 +40,7 @@ Todos recebem a mesma palavra, menos o impostor.
 - O celular passa de mão em mão, e a palavra só aparece com o dedo na carta.
 - Quando todos já viram, o jogo sorteia quem começa. Cada um fala uma palavra ligada à secreta, a turma vota e um botão revela o impostor.
 - Dá para mudar a ordem das pessoas, ter mais de um impostor, dar ou não uma dica a ele e cadastrar palavras e dicas próprias. Junto com as do jogo, cada palavra própria sai uma vez por festa.
-- É o único sem cronômetro.
+- Também não tem cronômetro.
 
 <p>
   <img src="docs/impostor.webp" width="24%" alt="Impostor: carta virada, com o aviso Segure para ver">
@@ -119,15 +120,46 @@ Testa, compila e publica o site e a API juntos no Cloudflare Pages, em https://s
 
 ## A API
 
-`GET /api/<baralho>?semente=<número inteiro>` devolve `{ "cartas": [...] }`: o baralho inteiro, na ordem daquela semente. O celular guarda a semente e onde parou, e assim nenhuma carta se repete até o baralho acabar.
+É ela que entrega as cartas aos quatro jogos. Foi feita para este projeto: não usa serviço de fora, banco de dados nem senha. As cartas ficam em arquivos JSON em `worker/cartas/`, e o código, em `worker/index.ts`, só embaralha e devolve. No ar, ela roda no Cloudflare Pages, no mesmo endereço do site.
 
-| Baralho | Cartas |
+### O pedido
+
+Só existe um:
+
+```
+GET /api/<baralho>?semente=<número inteiro>
+```
+
+A resposta é `{ "cartas": [...] }`, com o baralho inteiro já embaralhado. Dá para abrir no navegador: [salao-de-jogos.pages.dev/api/perfil?semente=7](https://salao-de-jogos.pages.dev/api/perfil?semente=7).
+
+| Baralho | O que vem | Cada carta |
+|---|---|---|
+| `nao-pode` | 500 palavras | `{ "palavra", "proibidas" }`, com 5 proibidas |
+| `impostor` | As mesmas 500 | `{ "palavra", "dicas" }`, com 2 dicas para o impostor |
+| `perfil` | 200 cartas, 40 por categoria | `{ "categoria", "resposta", "dicas" }`, com 20 dicas em ordem sorteada |
+| `quem-sou-eu/esporte`, `filmes`, `pessoas`, `lugares`, `animais` | 130 nomes por tema | Só o nome |
+| `quem-sou-eu/mix` | Os cinco temas juntos, 650 nomes | Só o nome |
+
+Quando o pedido está errado, a resposta é `{ "erro": "..." }`:
+
+| Código | Motivo |
 |---|---|
-| `nao-pode` | 500 palavras, cada uma com 5 proibidas |
-| `impostor` | As mesmas 500, com 2 dicas para o impostor |
-| `perfil` | 160 cartas de 20 dicas, 40 por categoria |
-| `quem-sou-eu/esporte`, `filmes`, `pessoas`, `lugares`, `animais` | 130 por tema |
-| `quem-sou-eu/mix` | Os cinco temas juntos, 650 |
+| 404 | O baralho não existe |
+| 400 | Faltou a semente, ou ela não é um número inteiro |
+
+### Para que serve a semente
+
+A semente decide o sorteio. A mesma semente dá sempre a mesma ordem, e outra semente dá outra ordem. Com isso:
+
+1. Na primeira partida, o celular sorteia uma semente e a guarda.
+2. Ele pede o baralho uma vez e anda por ele carta a carta, guardando só a posição em que parou.
+3. Se a página fechar no meio do jogo, ele pede a mesma semente e volta para a mesma carta.
+
+Nenhuma carta se repete até o baralho acabar, nem em outro dia, e a API não precisa saber quem está jogando.
+
+### Sem internet
+
+O celular guarda cada baralho que recebe (`src/sw.js`). Se a internet cair, a partida continua com o baralho guardado.
 
 ## Acrescentar cartas
 
@@ -137,7 +169,7 @@ Edite os arquivos de `worker/cartas/` e rode `npm test`: ele diz qual carta tem 
 // palavras.json: serve ao Não Pode (proibidas) e ao Impostor (dicas)
 { "palavra": "PIZZA", "proibidas": ["QUEIJO", "FATIA", "FORNO", "MUSSARELA", "BORDA"], "dicas": ["Sábado à noite", "Dividir com todos"] }
 
-// perfil.json: categoria digital, pessoa, lugar ou ano, e 20 dicas da mais difícil para a mais fácil
+// perfil.json: categoria digital, pessoa, lugar, ano ou coisa, e 20 dicas em qualquer ordem, porque a API embaralha
 { "categoria": "lugar", "resposta": "Monte Everest", "dicas": ["Fui batizado em homenagem a um topógrafo que não queria a homenagem.", "..."] }
 
 // quem-sou-eu.json: uma lista por tema
@@ -149,5 +181,5 @@ O teste recusa carta repetida, dica ou proibida que entrega a resposta, dica qua
 ## Bom saber
 
 - Equipes, pontos, partida em andamento e palavras próprias ficam só no celular de quem joga. Não há conta nem cadastro.
-- No iPhone, a música que estiver tocando no mesmo aparelho para quando a rodada começa: é o que faz o alarme tocar mesmo com a chave do silencioso ligada.
+- No iPhone, a música que estiver tocando no mesmo aparelho para quando começa uma rodada com cronômetro: é o que faz o alarme tocar mesmo com a chave do silencioso ligada.
 - As cartas do Perfil são de dezembro de 2026, e fatos recentes envelhecem. Achou um erro? É só corrigir em `worker/cartas/perfil.json`.
