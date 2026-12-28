@@ -134,11 +134,11 @@ A resposta é `{ "cartas": [...] }`, com o baralho inteiro já embaralhado. Dá 
 
 | Baralho | O que vem | Cada carta |
 |---|---|---|
-| `nao-pode` | 500 palavras | `{ "palavra", "proibidas" }`, com 5 proibidas |
-| `impostor` | As mesmas 500 | `{ "palavra", "dicas" }`, com 2 dicas para o impostor |
-| `perfil` | 200 cartas, 40 por categoria | `{ "categoria", "resposta", "dicas" }`, com 20 dicas em ordem sorteada |
-| `quem-sou-eu/esporte`, `filmes`, `pessoas`, `lugares`, `animais` | 130 nomes por tema | Só o nome |
-| `quem-sou-eu/mix` | Os cinco temas juntos, 650 nomes | Só o nome |
+| `nao-pode` | 1.000 palavras | `{ "palavra", "proibidas" }`, com 5 proibidas |
+| `impostor` | As mesmas 1.000 | `{ "palavra", "dicas" }`, com 2 dicas para o impostor |
+| `perfil` | 400 cartas, 80 por categoria | `{ "categoria", "resposta", "dicas" }`, com 20 dicas em ordem sorteada |
+| `quem-sou-eu/esporte`, `filmes`, `pessoas`, `lugares`, `animais` | De 444 a 647 nomes por tema | Só o nome |
+| `quem-sou-eu/mix` | Os cinco temas juntos, 2.709 nomes | Só o nome |
 
 Quando o pedido está errado, a resposta é `{ "erro": "..." }`:
 
