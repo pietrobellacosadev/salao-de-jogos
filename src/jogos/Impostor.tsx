@@ -5,10 +5,10 @@ import { useBaralho, usePersistido } from "../ganchos.ts";
 import { Acao, Escolha, Espera, Icone, Palavra, Papel, Passos, Regras, Tela } from "../pecas.tsx";
 
 type Carta = { palavra: string; dicas: string[] };
-type Minha = Carta & { vezes: number }; // quantas rodadas já usaram esta palavra
+type Minha = Carta & { saiu?: number }; // quando foi a última rodada com esta palavra
 const FONTES = { misturar: "Todas", minhas: "Minhas", sorteio: "Do jogo" };
 type Fonte = keyof typeof FONTES;
-type Rodada = { palavra: string; dica?: string; impostores: string[]; comeca: number; vez: number; revelada?: boolean };
+type Rodada = { palavra: string; dica?: string; impostores: string[]; comeca?: number; vez: number; revelada?: boolean };
 
 export function Impostor() {
   const baralho = useBaralho<Carta>("impostor");
@@ -23,15 +23,14 @@ export function Impostor() {
   const pronto = !!baralho.carta || comMinhas; // sem internet, dá para jogar com as próprias
 
   const sorteia = () => {
-    // Misturadas, cada palavra da turma sai uma vez só: quando ela volta, todos já desconfiam da resposta.
-    const usaMinha = comMinhas && (!baralho.carta || ajustes.fonte === "minhas" || (minhas.some((m) => !m.vezes) && Math.random() < 0.5));
+    // Misturadas, cada palavra da turma sai uma vez por festa: quando ela volta, todos já desconfiam da resposta.
+    const novas = minhas.filter((m) => Date.now() - (m.saiu ?? 0) > 12 * 3600e3);
+    const usaMinha = comMinhas && (!baralho.carta || ajustes.fonte === "minhas" || (novas.length > 0 && Math.random() < 0.5));
     let carta: Carta;
     if (usaMinha) {
-      const menos = Math.min(...minhas.map((m) => m.vezes));
-      const daVez = minhas.filter((m) => m.vezes === menos);
-      const minha = daVez[Math.floor(Math.random() * daVez.length)];
-      setMinhas(minhas.map((m) => (m === minha ? { ...m, vezes: m.vezes + 1 } : m)));
-      carta = minha;
+      // Já saíram todas: vale a metade que saiu há mais tempo. A mesma não vem em seguida, e a ordem muda a cada volta.
+      const daVez = novas.length ? novas : [...minhas].sort((a, b) => a.saiu! - b.saiu!).slice(0, Math.ceil(minhas.length / 2));
+      carta = daVez[Math.floor(Math.random() * daVez.length)];
     } else {
       carta = baralho.carta!;
       baralho.proxima();
@@ -78,9 +77,11 @@ export function Impostor() {
 
   const muda = (r: Partial<Rodada>) => setRodada({ ...rodada, ...r });
   const cancelar = <Button onClick={() => setRodada(null)}>Cancelar</Button>;
+  // Só conta como usada quando alguém vê a carta: antes disso a rodada ainda pode ser cancelada.
+  const saiu = () => setMinhas(minhas.map((m) => (m.palavra === rodada.palavra ? { ...m, saiu: Date.now() } : m)));
   const pessoa = pessoas[rodada.vez];
   if (pessoa)
-    return <CartaSecreta key={pessoa.id} nome={pessoa.nome} seguinte={pessoas[rodada.vez + 1]?.nome} impostor={rodada.impostores.includes(pessoa.id)} rodada={rodada} topo={cancelar} aoPassar={() => muda({ vez: rodada.vez + 1 })} />;
+    return <CartaSecreta key={pessoa.id} nome={pessoa.nome} seguinte={pessoas[rodada.vez + 1]?.nome} impostor={rodada.impostores.includes(pessoa.id)} rodada={rodada} topo={cancelar} aoVer={saiu} aoPassar={() => muda({ vez: rodada.vez + 1 })} />;
 
   const culpados = pessoas.filter((p) => rodada.impostores.includes(p.id));
   if (rodada.revelada)
@@ -96,7 +97,7 @@ export function Impostor() {
         </Papel>
       </Tela>
     );
-  return <Sorteio nomes={pessoas.map((p) => p.nome)} comeca={rodada.comeca} impostores={culpados.length} topo={cancelar} aoRevelar={() => muda({ revelada: true })} />;
+  return <Sorteio nomes={pessoas.map((p) => p.nome)} comeca={rodada.comeca ?? 0} impostores={culpados.length} topo={cancelar} aoRevelar={() => muda({ revelada: true })} />;
 }
 
 /** Todos já viram a carta: a roda de nomes gira, vai perdendo força e para em quem começa a falar. */
@@ -125,10 +126,10 @@ function Sorteio({ nomes, comeca, impostores, topo, aoRevelar }: { nomes: string
 }
 
 /** A palavra só aparece com o dedo na carta. A do impostor é igual às outras de longe: mesma cor e mesmo arranjo, para ninguém descobrir de relance. */
-function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { nome: string; seguinte?: string; impostor: boolean; rodada: Rodada; topo: ReactNode; aoPassar: () => void }) {
+function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoVer, aoPassar }: { nome: string; seguinte?: string; impostor: boolean; rodada: Rodada; topo: ReactNode; aoVer: () => void; aoPassar: () => void }) {
   const [vendo, setVendo] = useState(false);
   const [viu, setViu] = useState(false);
-  const mostra = () => (setVendo(true), setViu(true));
+  const mostra = () => (setVendo(true), setViu(true), aoVer());
   useEffect(() => {
     if (!vendo) return;
     const esconde = () => setVendo(false);
@@ -150,7 +151,7 @@ function CartaSecreta({ nome, seguinte, impostor, rodada, topo, aoPassar }: { no
         <Palavra className="mt-1 h-20 largo:h-[35dvh]">{nome}</Palavra>
       </div>
       <button
-        type="button" aria-label={vendo ? undefined : "Segure a carta para ver"} className="flex min-h-0 flex-1 touch-none flex-col justify-center rounded-[28px] bg-white p-4 text-center shadow-papel select-none [-webkit-touch-callout:none]"
+        type="button" aria-live="polite" aria-label={vendo ? undefined : "Segure a carta para ver"} className="flex min-h-0 flex-1 touch-none flex-col justify-center rounded-[28px] bg-white p-4 text-center shadow-papel select-none [-webkit-touch-callout:none]"
         onPointerDown={mostra} onKeyDown={(e) => [" ", "Enter"].includes(e.key) && mostra()} onContextMenu={(e) => e.preventDefault()}
       >
         {vendo ? (
@@ -174,7 +175,7 @@ function MinhasPalavras({ minhas, aoMudar, fonte, aoMudarFonte }: { minhas: Minh
   const [dicas, setDicas] = useState("");
   const salva = (e: FormEvent) => {
     e.preventDefault();
-    const nova = { palavra: palavra.trim(), dicas: dicas.split(",").map((d) => d.trim()).filter(Boolean), vezes: 0 };
+    const nova = { palavra: palavra.trim(), dicas: dicas.split(",").map((d) => d.trim()).filter(Boolean) };
     if (!nova.palavra) return;
     // Escrever de novo uma palavra troca as dicas dela.
     aoMudar([nova, ...minhas.filter((m) => m.palavra.toLowerCase() !== nova.palavra.toLowerCase())]);

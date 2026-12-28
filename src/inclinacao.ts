@@ -15,10 +15,10 @@ const VOLTOU = 35;
 /** Tela para o teto, acertou; para o chão, pulou. Vale um gesto por vez, e o próximo só depois de o celular voltar para a testa ("voltou"). */
 export function leitor() {
   let naTesta = false; // na mão, antes de ir para a testa, a tela está virada para cima
-  let pico = 0; // até onde foi o último gesto
+  let pico = 90; // até onde foi o último gesto; no começo, o caminho da mão até a testa
   return (beta: number, gamma: number): Gesto | "voltou" | undefined => {
     const graus = Math.asin(teto(beta, gamma).z) / RAD;
-    if (pico) pico = Math.max(pico, Math.abs(graus));
+    pico = Math.max(pico, Math.abs(graus));
     // Com a cabeça encostada no sofá a testa nem chega aos 35: depois de um gesto inteiro, basta voltar quase até lá.
     if (!naTesta && Math.abs(graus) < Math.max(VOLTOU, Math.min(45, pico - 25))) {
       naTesta = true;

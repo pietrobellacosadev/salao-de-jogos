@@ -27,9 +27,14 @@ test("cada semente dá uma ordem, sempre a mesma, com todas as cartas uma vez s�
   }
 });
 
-test("o Perfil dá uma carta de cada categoria por vez", async () => {
-  const ordem = (await cartas("perfil?semente=5")).map((c) => c.categoria);
-  for (let i = 0; i < ordem.length; i += 4) assert.equal(new Set(ordem.slice(i, i + 4)).size, 4, `carta ${i}`);
+test("o Perfil embaralha as dicas de cada carta, sem perder nenhuma", async () => {
+  const lugar: number[] = []; // onde caiu a dica mais fácil, a última do arquivo
+  for (const carta of await cartas("perfil?semente=5")) {
+    const { dicas } = perfil.find((c) => c.resposta === carta.resposta)!;
+    assert.deepEqual(carta.dicas.toSorted(), dicas.toSorted(), carta.resposta);
+    lugar.push(carta.dicas.indexOf(dicas[19]));
+  }
+  assert.equal(new Set(lugar).size, 20);
 });
 
 test("pedido errado não derruba a API", () => {
@@ -56,6 +61,8 @@ test("inclinar o celular conta uma vez por gesto", () => {
   assert.deepEqual(le([0, -90], [0, -39], [0, -42], [0, -38], [0, -43]), ["voltou", "acertou"]);
   // Cabeça encostada no sofá, com a testa 40 graus para trás: continua contando.
   assert.deepEqual(le([0, -88], [0, -10], [0, -50], [0, -10], [0, -50], [180, 10]), ["voltou", "acertou", "voltou", "acertou", "voltou", "pulou"]);
+  // Recostado desde o começo da vez: conta também.
+  assert.deepEqual(le([30, 0], [0, -50], [0, -10], [0, -50], [180, 10]), ["voltou", "acertou", "voltou", "pulou"]);
   // Direita da tela para o teto, e esquerda.
   assert.ok(teto(0, -90).x > 0.99 && teto(0, 90).x < -0.99);
   // O ângulo salta de -90 para 90 quando a tela passa a olhar para o chão, e o lado de cima não pode trocar.

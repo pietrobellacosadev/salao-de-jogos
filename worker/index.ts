@@ -20,17 +20,11 @@ function embaralha<T>(lista: readonly T[], semente: number): T[] {
   return cartas;
 }
 
-/** Uma carta de cada categoria por vez: digital, pessoa, lugar, ano, digital... */
-function alternadas(semente: number) {
-  const grupos = Object.values(Object.groupBy(perfil, (c) => c.categoria)).map((g, i) => embaralha(g!, semente + i));
-  const ordem = embaralha(grupos, semente);
-  return Array.from({ length: Math.max(...ordem.map((g) => g.length)) }, (_, i) => ordem.map((g) => g[i])).flat().filter(Boolean);
-}
-
 const BARALHOS: Record<string, (semente: number) => unknown[]> = {
   "nao-pode": (s) => embaralha(palavras, s).map(({ palavra, proibidas }) => ({ palavra, proibidas })),
   impostor: (s) => embaralha(palavras, s).map(({ palavra, dicas }) => ({ palavra, dicas })),
-  perfil: alternadas,
+  // As dicas também: no arquivo quase todas vão da mais difícil para a mais fácil.
+  perfil: (s) => embaralha(perfil, s).map((c, i) => ({ ...c, dicas: embaralha(c.dicas, s + i) })),
   "quem-sou-eu/mix": (s) => embaralha(Object.values(temas).flat(), s),
   ...Object.fromEntries(Object.entries(temas).map(([tema, lista]) => [`quem-sou-eu/${tema}`, (s: number) => embaralha(lista, s)])),
 };
